@@ -1,0 +1,4380 @@
+<!DOCTYPE html>
+<html lang="es"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwOTA3MzE0NjA4MTY3MjU5NzAyMCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzQzOGQ1ZjQxMzE1MDYwNmRfbXVsdGktc25ha2UtcGMuaHRtbC0yMzIifSwiZXhwIjoxNzk2MTQ0NjYyLCJpYXQiOjE3OTYxNDEwNjIsImFsZyI6IlJTMjU2In0.AxpTYUJu7YrV-EqbmOtUg5TTeFfKa81jlRY0AdmY9QAqoD0ZLt8W6RwrDCR84vWKcJpYV7Uz3HJVvJL58O4gSeLbS3FSZC6cnMmNnEvAJo9LNaV9DvQ0G1Q9qT8sjYQR_as_Jl4xryBKAqWT97faYpLh3ph3f_J_VPYZS-1xKwdzUMhqiaZ0Y72ib9FSD326ewyaiNtTtPQy19IxLbAoc5by5F3bvKaG8MVfMKUSKEf0ENQrUeGouSx9YBu4KvHKbspLC33qSP2sQShRp7LhDo2GFsDdxhdkKKDh75TOQi6pUCYkbkDChWr-dA30gQa7AbCzV2tagfFOigc0SJ1f4Q","c_438d5f413150606d_multi-snake-pc.html-232")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Multi-Snake (2 vs 2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap');
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background-color: #9ec0e6;
+      font-family: 'Nunito', 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    #game-wrapper {
+      position: relative; width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #9ec0e6;
+    }
+    canvas#main-canvas {
+      max-width: 100%; max-height: 100%;
+      width: auto; height: auto;
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      display: block;
+    }
+    #ui-layer {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .btn-pill {
+      pointer-events: auto;
+      border-radius: 9999px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.24), 0 10px 20px rgba(0, 0, 0, 0.18);
+      border-bottom-width: 5px;
+      cursor: pointer;
+    }
+    .btn-pill:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-pill:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; }
+    .btn-pill:disabled { opacity: 0.5; cursor: not-allowed; }
+    .card-panel {
+      pointer-events: auto;
+      background: rgba(16, 28, 60, 0.90);
+      backdrop-filter: blur(12px);
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-radius: 36px;
+      box-shadow: 0 24px 60px rgba(5, 12, 30, 0.45);
+    }
+    .title-stroke {
+      color: #ffffff;
+      -webkit-text-stroke: 6px #1a294d;
+      paint-order: stroke fill;
+      text-shadow: 0 8px 0 #1a294d, 0 14px 24px rgba(0,0,0,0.35);
+    }
+    input.pill-input {
+      pointer-events: auto;
+      border-radius: 9999px;
+      border: 4px solid #b3ccf2;
+      background: #ffffff;
+      color: #1a294d;
+      font-weight: 800;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input.pill-input:focus { border-color: #ff9426; }
+    #touch-dpad {
+      position: absolute; bottom: 18px; right: 18px;
+      display: none; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px);
+      gap: 6px; pointer-events: auto; z-index: 30;
+    }
+    @media (pointer: coarse) {
+      #touch-dpad.active { display: grid; }
+    }
+    .dpad-btn {
+      background: rgba(26, 41, 77, 0.65); color: white;
+      border: 2px solid rgba(255,255,255,0.4); border-radius: 16px;
+      font-size: 22px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dpad-btn:active { background: rgba(51, 115, 242, 0.85); }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-3{bottom:0.75rem}.left-4{left:1rem}.right-5{right:1.25rem}.top-5{top:1.25rem}.z-50{z-index:50}.mb-2{margin-bottom:0.5rem}.flex{display:flex}.grid{display:grid}.h-2{height:0.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-28{height:7rem}.h-5{height:1.25rem}.h-full{height:100%}.max-h-\[94vh\]{max-height:94vh}.min-h-\[20px\]{min-height:20px}.w-full{width:100%}.w-12{width:3rem}.w-14{width:3.5rem}.w-28{width:7rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.max-w-4xl{max-width:56rem}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.list-inside{list-style-position:inside}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.gap-4{gap:1rem}.gap-1{gap:0.25rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-6{gap:1.5rem}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-y-auto{overflow-y:auto}.rounded-full{border-radius:9999px}.rounded-2xl{border-radius:1rem}.border-2{border-width:2px}.border-4{border-width:4px}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9 / var(--tw-border-opacity, 1))}.border-blue-800{--tw-border-opacity:1;border-color:rgb(30 64 175 / var(--tw-border-opacity, 1))}.border-\[\#1a294d\]{--tw-border-opacity:1;border-color:rgb(26 41 77 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-emerald-700{--tw-border-opacity:1;border-color:rgb(4 120 87 / var(--tw-border-opacity, 1))}.border-orange-700{--tw-border-opacity:1;border-color:rgb(194 65 12 / var(--tw-border-opacity, 1))}.border-rose-700{--tw-border-opacity:1;border-color:rgb(190 18 60 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-\[\#1a294d\]\/85{background-color:rgb(26 41 77 / 0.85)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-\[\#050d20\]\/65{background-color:rgb(5 13 32 / 0.65)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-orange-500{--tw-bg-opacity:1;background-color:rgb(249 115 22 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-\[\#050d20\]\/70{background-color:rgb(5 13 32 / 0.7)}.bg-slate-600{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.p-2{padding:0.5rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-8{padding-left:2rem;padding-right:2rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pl-3{padding-left:0.75rem}.pr-6{padding-right:1.5rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-6xl{font-size:3.75rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-extrabold{font-weight:800}.font-bold{font-weight:700}.leading-none{line-height:1}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-\[\#1a294d\]{--tw-text-opacity:1;color:rgb(26 41 77 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-400:hover{--tw-bg-opacity:1;background-color:rgb(251 146 60 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-400:hover{--tw-bg-opacity:1;background-color:rgb(251 113 133 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-500:hover{--tw-bg-opacity:1;background-color:rgb(100 116 139 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:p-8{padding:2rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-8xl{font-size:6rem;line-height:1}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:col-span-4{grid-column:span 4 / span 4}.md\:col-span-8{grid-column:span 8 / span 8}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="main-canvas" width="1280" height="720"></canvas>
+    <div id="ui-layer"></div>
+    <div id="touch-dpad">
+      <div></div><button class="dpad-btn" data-dir="UP">▲</button><div></div>
+      <button class="dpad-btn" data-dir="LEFT">◀</button><div></div><button class="dpad-btn" data-dir="RIGHT">▶</button>
+      <div></div><button class="dpad-btn" data-dir="DOWN">▼</button><div></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. CONSTANTES Y CONFIGURACIÓN DEL JUEGO
+      // =========================================================================
+      const SCREEN = { W: 1280, H: 720 };
+      const COLS = 50;
+      const ROWS = 26;
+      const CELL = 24;
+      const ORIGIN = { x: 40, y: 70 };
+
+      const GAME_TIME = 120.0;
+      const PHASE2_AT = 60.0;
+      const PHASE3_AT = 90.0;
+      const COUNTDOWN_TIME = 3.0;
+      const BASE_STEP = 0.14;
+      const SPEED_FACTOR = 0.25;
+      const SPEED_EFFECT_TIME = 6.0;
+      const RESPAWN_TIME = 5.0;
+      const MAX_FOOD = 14;
+      const MAX_WALLS = 40;
+      const BIG_CHANCE = 5;
+      const SPEED_CHANCE = 5;
+
+      const State = { PLAYING: 0, ENDED: 1 };
+      const Item = { FOOD: 0, BIG: 1, SLOW: 2, FAST: 3 };
+
+      const DIR = {
+        UP: { x: 0, y: -1 },
+        DOWN: { x: 0, y: 1 },
+        LEFT: { x: -1, y: 0 },
+        RIGHT: { x: 1, y: 0 }
+      };
+      const ALL_DIRS = [DIR.UP, DIR.DOWN, DIR.LEFT, DIR.RIGHT];
+
+      const START_POS = [
+        { x: 4, y: 4 },
+        { x: 4, y: 21 },
+        { x: 45, y: 4 },
+        { x: 45, y: 21 }
+      ];
+      const START_DIR = [DIR.RIGHT, DIR.RIGHT, DIR.LEFT, DIR.LEFT];
+
+      const PALETTE = [
+        { name: 'Celeste', hex: '#63d2ff' },
+        { name: 'Lila', hex: '#b892ff' },
+        { name: 'Menta', hex: '#6ee7b7' },
+        { name: 'Limón', hex: '#fde047' },
+        { name: 'Coral', hex: '#fda4af' },
+        { name: 'Melocotón', hex: '#fdba74' },
+        { name: 'Turquesa', hex: '#5eead4' },
+        { name: 'Fucsia', hex: '#f0abfc' }
+      ];
+
+      const AVATAR_NAMES = [
+        'Conejito', 'Osito', 'Gatito', 'Zorrito', 'Ranita',
+        'Pollito', 'Cerdito', 'Perrito', 'Pandita', 'Ajolote',
+        'León', 'Koala', 'Pingüino', 'Búho', 'Unicornio',
+        'Tigre', 'Ciervo', 'Nutria', 'Patito', 'Dragón'
+      ];
+
+      const COLORS = {
+        DARK: '#14141a',
+        NAVY: '#1a294d',
+        BG: '#9ec0e6',
+        ARENA: '#cce6fa',
+        GRID: '#b8d4f0',
+        BORDER: '#5980b3'
+      };
+
+      // =========================================================================
+      // 2. UTILIDADES DE COLOR Y AVATARES PASTEL (20 ANIMALES DETALLADOS)
+      // =========================================================================
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      function rgbToCss(c) {
+        return `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)})`;
+      }
+
+      function lerpColor(a, b, t) {
+        return {
+          r: a.r + (b.r - a.r) * t,
+          g: a.g + (b.g - a.g) * t,
+          b: a.b + (b.b - a.b) * t
+        };
+      }
+
+      function lighten(hex, amt) {
+        return lerpColor(hexToRgb(hex), { r: 255, g: 255, b: 255 }, amt);
+      }
+
+      function darken(hex, amt) {
+        return lerpColor(hexToRgb(hex), { r: 0, g: 0, b: 0 }, amt);
+      }
+
+      const avatarCache = new Map();
+      function getAvatarCanvas(idx, size = 128) {
+        const safeIdx = ((idx % AVATAR_NAMES.length) + AVATAR_NAMES.length) % AVATAR_NAMES.length;
+        const key = `v3_${safeIdx}_${size}`;
+        if (avatarCache.has(key)) return avatarCache.get(key);
+
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const r = size / 2;
+        const lw = Math.max(2, size * 0.028);
+        const ink = '#1a294d';
+
+        const themes = [
+          { bg1: '#ffe4ec', bg2: '#ffc2d4', fur: '#ffffff', inner: '#ffb3c6', accent: '#ff8fab' }, // 0 Conejito
+          { bg1: '#fef3c7', bg2: '#fde68a', fur: '#d99b66', inner: '#f3d2b3', accent: '#78350f' }, // 1 Osito
+          { bg1: '#e0e7ff', bg2: '#c7d2fe', fur: '#f8fafc', inner: '#fbcfe8', accent: '#f472b6' }, // 2 Gatito
+          { bg1: '#ffedd5', bg2: '#fed7aa', fur: '#fb923c', inner: '#fff7ed', accent: '#1e293b' }, // 3 Zorrito
+          { bg1: '#dcfce7', bg2: '#bbf7d0', fur: '#86efac', inner: '#dcfce7', accent: '#22c55e' }, // 4 Ranita
+          { bg1: '#fef9c3', bg2: '#fef08a', fur: '#fde047', inner: '#fef9c3', accent: '#f97316' }, // 5 Pollito
+          { bg1: '#fce7f3', bg2: '#fbcfe8', fur: '#f9a8d4', inner: '#f472b6', accent: '#db2777' }, // 6 Cerdito
+          { bg1: '#e0f2fe', bg2: '#bae6fd', fur: '#f5efe6', inner: '#b08968', accent: '#5c4033' }, // 7 Perrito
+          { bg1: '#f1f5f9', bg2: '#e2e8f0', fur: '#ffffff', inner: '#334155', accent: '#1e293b' }, // 8 Pandita
+          { bg1: '#fae8ff', bg2: '#f5d0fe', fur: '#f9c6e8', inner: '#f472b6', accent: '#ec4899' }, // 9 Ajolote
+          { bg1: '#fef3c7', bg2: '#fcd34d', fur: '#fde047', inner: '#f59e0b', accent: '#b45309' }, // 10 León
+          { bg1: '#e2e8f0', bg2: '#cbd5e1', fur: '#94a3b8', inner: '#f1f5f9', accent: '#334155' }, // 11 Koala
+          { bg1: '#dbeafe', bg2: '#bfdbfe', fur: '#334155', inner: '#ffffff', accent: '#f59e0b' }, // 12 Pingüino
+          { bg1: '#ede9fe', bg2: '#ddd6fe', fur: '#a78bfa', inner: '#f5f3ff', accent: '#f59e0b' }, // 13 Búho
+          { bg1: '#fce7f3', bg2: '#e0e7ff', fur: '#ffffff', inner: '#f9a8d4', accent: '#fde047' }, // 14 Unicornio
+          { bg1: '#ffedd5', bg2: '#fdba74', fur: '#fb923c', inner: '#fff7ed', accent: '#1e293b' }, // 15 Tigre
+          { bg1: '#ecfccb', bg2: '#d9f99d', fur: '#d4a373', inner: '#faedcd', accent: '#7f5539' }, // 16 Ciervo
+          { bg1: '#ccfbf1', bg2: '#99f6e4', fur: '#b08968', inner: '#ede0d4', accent: '#5c4033' }, // 17 Nutria
+          { bg1: '#e0f2fe', bg2: '#bae6fd', fur: '#fef08a', inner: '#ffffff', accent: '#fb923c' }, // 18 Patito
+          { bg1: '#d1fae5', bg2: '#a7f3d0', fur: '#6ee7b7', inner: '#fef08a', accent: '#10b981' }  // 19 Dragón
+        ];
+        const t = themes[safeIdx];
+
+        // Fondo circular con degradado pastel y destellos
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(r, r, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        const bgGrad = ctx.createRadialGradient(r * 0.7, r * 0.6, r * 0.1, r, r, r);
+        bgGrad.addColorStop(0, t.bg1);
+        bgGrad.addColorStop(1, t.bg2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Brillo decorativo suave en el fondo
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.beginPath();
+        ctx.arc(r * 0.45, r * 0.45, r * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // 1. ELEMENTOS TRASEROS / OREJAS / MELENA / CUERNOS
+        if (safeIdx === 0) {
+          // Conejito: orejas largas con interior rosa
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(r + side * r * 0.28, r * 0.62);
+            ctx.rotate(side * 0.16);
+            ctx.fillStyle = t.fur;
+            ctx.beginPath();
+            ctx.ellipse(0, -r * 0.22, r * 0.14, r * 0.34, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = t.inner;
+            ctx.beginPath();
+            ctx.ellipse(0, -r * 0.2, r * 0.07, r * 0.23, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (safeIdx === 1 || safeIdx === 8 || safeIdx === 17) {
+          // Osito, Pandita, Nutria: orejas redondas
+          for (const side of [-1, 1]) {
+            const ex = r + side * r * 0.42;
+            const ey = r * 0.56;
+            ctx.fillStyle = safeIdx === 8 ? t.inner : t.fur;
+            ctx.beginPath();
+            ctx.arc(ex, ey, r * 0.19, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            if (safeIdx !== 8) {
+              ctx.fillStyle = t.inner;
+              ctx.beginPath();
+              ctx.arc(ex, ey, r * 0.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (safeIdx === 2 || safeIdx === 3 || safeIdx === 15) {
+          // Gatito, Zorrito, Tigre: orejas triangulares puntiagudas
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.fur;
+            ctx.beginPath();
+            ctx.moveTo(r + side * r * 0.16, r * 0.62);
+            ctx.lineTo(r + side * r * 0.48, r * 0.28);
+            ctx.lineTo(r + side * r * 0.54, r * 0.76);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = safeIdx === 3 ? '#1e293b' : t.inner;
+            ctx.beginPath();
+            ctx.moveTo(r + side * r * 0.24, r * 0.6);
+            ctx.lineTo(r + side * r * 0.44, r * 0.37);
+            ctx.lineTo(r + side * r * 0.47, r * 0.68);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (safeIdx === 4) {
+          // Ranita: ojos saltones arriba de la cabeza
+          for (const side of [-1, 1]) {
+            const ex = r + side * r * 0.32;
+            const ey = r * 0.58;
+            ctx.fillStyle = t.fur;
+            ctx.beginPath();
+            ctx.arc(ex, ey, r * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (safeIdx === 5 || safeIdx === 18) {
+          // Pollito / Patito: mechón de plumas arriba
+          ctx.fillStyle = t.fur;
+          ctx.beginPath();
+          ctx.ellipse(r - r * 0.05, r * 0.46, r * 0.08, r * 0.16, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(r + r * 0.07, r * 0.48, r * 0.07, r * 0.14, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (safeIdx === 6) {
+          // Cerdito: orejitas dobladas
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.inner;
+            ctx.beginPath();
+            ctx.ellipse(r + side * r * 0.42, r * 0.58, r * 0.17, r * 0.12, side * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (safeIdx === 7) {
+          // Perrito: orejas caídas adorables
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.inner;
+            ctx.beginPath();
+            ctx.ellipse(r + side * r * 0.56, r * 0.96, r * 0.15, r * 0.32, side * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (safeIdx === 9) {
+          // Ajolote: branquias externas plumosas
+          for (const side of [-1, 1]) {
+            for (let b = 0; b < 3; b++) {
+              const ang = side * (0.45 + b * 0.38);
+              const bx = r + Math.sin(ang) * r * 0.66;
+              const by = r * 0.95 - Math.cos(ang) * r * 0.56;
+              ctx.fillStyle = t.inner;
+              ctx.beginPath();
+              ctx.ellipse(bx, by, r * 0.16, r * 0.07, ang - Math.PI / 2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+        } else if (safeIdx === 10) {
+          // León: melena esponjosa alrededor
+          ctx.fillStyle = t.inner;
+          const petals = 12;
+          for (let p = 0; p < petals; p++) {
+            const a = (p / petals) * Math.PI * 2;
+            const mx = r + Math.cos(a) * r * 0.52;
+            const my = r * 1.05 + Math.sin(a) * r * 0.52;
+            ctx.beginPath();
+            ctx.arc(mx, my, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (safeIdx === 11) {
+          // Koala: orejas grandes y peludas
+          for (const side of [-1, 1]) {
+            const ex = r + side * r * 0.52;
+            const ey = r * 0.68;
+            ctx.fillStyle = t.fur;
+            ctx.beginPath();
+            ctx.arc(ex, ey, r * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = t.inner;
+            ctx.beginPath();
+            ctx.arc(ex, ey, r * 0.14, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (safeIdx === 13) {
+          // Búho: penachos de plumas
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.fur;
+            ctx.beginPath();
+            ctx.moveTo(r + side * r * 0.2, r * 0.6);
+            ctx.lineTo(r + side * r * 0.48, r * 0.35);
+            ctx.lineTo(r + side * r * 0.5, r * 0.72);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (safeIdx === 14) {
+          // Unicornio: orejitas + cuerno dorado mágico
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.fur;
+            ctx.beginPath();
+            ctx.moveTo(r + side * r * 0.18, r * 0.62);
+            ctx.lineTo(r + side * r * 0.42, r * 0.34);
+            ctx.lineTo(r + side * r * 0.48, r * 0.72);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.fillStyle = t.accent;
+          ctx.beginPath();
+          ctx.moveTo(r - r * 0.1, r * 0.58);
+          ctx.lineTo(r, r * 0.18);
+          ctx.lineTo(r + r * 0.1, r * 0.58);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (safeIdx === 16) {
+          // Ciervo: orejas y astas ramificadas
+          for (const side of [-1, 1]) {
+            ctx.strokeStyle = t.accent;
+            ctx.lineWidth = lw * 1.4;
+            ctx.beginPath();
+            ctx.moveTo(r + side * r * 0.2, r * 0.56);
+            ctx.lineTo(r + side * r * 0.32, r * 0.24);
+            ctx.moveTo(r + side * r * 0.26, r * 0.38);
+            ctx.lineTo(r + side * r * 0.14, r * 0.28);
+            ctx.stroke();
+
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = lw;
+            ctx.fillStyle = t.fur;
+            ctx.beginPath();
+            ctx.ellipse(r + side * r * 0.48, r * 0.64, r * 0.18, r * 0.1, side * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (safeIdx === 19) {
+          // Dragón: cuernitos amarillos y cresta
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = t.inner;
+            ctx.beginPath();
+            ctx.moveTo(r + side * r * 0.22, r * 0.58);
+            ctx.lineTo(r + side * r * 0.38, r * 0.28);
+            ctx.lineTo(r + side * r * 0.44, r * 0.66);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // 2. CABEZA PRINCIPAL
+        ctx.fillStyle = t.fur;
+        ctx.beginPath();
+        ctx.ellipse(r, r * 1.07, r * 0.56, r * 0.51, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 3. MANCHAS Y PATRONES FACIALES
+        if (safeIdx === 3 || safeIdx === 12) {
+          // Zorrito / Pingüino: antifaz blanco en mejillas
+          ctx.fillStyle = t.inner;
+          ctx.beginPath();
+          ctx.ellipse(r - r * 0.22, r * 1.18, r * 0.28, r * 0.26, -0.2, 0, Math.PI * 2);
+          ctx.ellipse(r + r * 0.22, r * 1.18, r * 0.28, r * 0.26, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (safeIdx === 8) {
+          // Pandita: parches oscuros alrededor de los ojos
+          ctx.fillStyle = t.inner;
+          ctx.beginPath();
+          ctx.ellipse(r - r * 0.23, r * 1.02, r * 0.15, r * 0.12, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(r + r * 0.23, r * 1.02, r * 0.15, r * 0.12, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (safeIdx === 13) {
+          // Búho: discos faciales blancos grandes
+          ctx.fillStyle = t.inner;
+          ctx.beginPath();
+          ctx.arc(r - r * 0.21, r * 1.01, r * 0.22, 0, Math.PI * 2);
+          ctx.arc(r + r * 0.21, r * 1.01, r * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (safeIdx === 15) {
+          // Tigre: rayitas en frente y mejillas
+          ctx.fillStyle = t.accent;
+          ctx.beginPath();
+          ctx.roundRect(r - r * 0.04, r * 0.62, r * 0.08, r * 0.16, 4);
+          ctx.roundRect(r - r * 0.18, r * 0.65, r * 0.06, r * 0.12, 4);
+          ctx.roundRect(r + r * 0.12, r * 0.65, r * 0.06, r * 0.12, 4);
+          ctx.fill();
+        } else if (safeIdx === 16) {
+          // Ciervo: pecas blancas en la frente
+          ctx.fillStyle = t.inner;
+          ctx.beginPath();
+          ctx.arc(r - r * 0.15, r * 0.74, r * 0.04, 0, Math.PI * 2);
+          ctx.arc(r + r * 0.15, r * 0.74, r * 0.04, 0, Math.PI * 2);
+          ctx.arc(r, r * 0.68, r * 0.035, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (safeIdx === 17) {
+          // Nutria: hocico crema claro
+          ctx.fillStyle = t.inner;
+          ctx.beginPath();
+          ctx.ellipse(r, r * 1.2, r * 0.32, r * 0.22, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 4. OJOS EXPRESIVOS CON BRILLO (KAWAII)
+        const eyeY = safeIdx === 4 ? r * 0.58 : r * 1.01;
+        const eyeXOff = safeIdx === 4 ? r * 0.32 : r * 0.22;
+        const eyeR = safeIdx === 4 ? r * 0.11 : r * 0.085;
+
+        if (safeIdx === 4) {
+          // Esclerótica blanca de la ranita
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(r - eyeXOff, eyeY, r * 0.14, 0, Math.PI * 2);
+          ctx.arc(r + eyeXOff, eyeY, r * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const side of [-1, 1]) {
+          const ex = r + side * eyeXOff;
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.arc(ex, eyeY, eyeR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Destello principal y secundario
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex - eyeR * 0.32, eyeY - eyeR * 0.32, eyeR * 0.36, 0, Math.PI * 2);
+          ctx.arc(ex + eyeR * 0.28, eyeY + eyeR * 0.25, eyeR * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. MEJILLAS SONROSADAS
+        ctx.fillStyle = 'rgba(255, 110, 145, 0.5)';
+        ctx.beginPath();
+        ctx.ellipse(r - r * 0.34, r * 1.16, r * 0.095, r * 0.06, 0, 0, Math.PI * 2);
+        ctx.ellipse(r + r * 0.34, r * 1.16, r * 0.095, r * 0.06, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 6. NARIZ / PICO Y BOCA SEGÚN ESPECIE
+        if (safeIdx === 5 || safeIdx === 12 || safeIdx === 13 || safeIdx === 18) {
+          // Pico naranja (Pollito, Pingüino, Búho, Patito)
+          ctx.fillStyle = t.accent;
+          ctx.beginPath();
+          ctx.ellipse(r, r * 1.16, safeIdx === 18 ? r * 0.16 : r * 0.11, r * 0.075, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (safeIdx === 6) {
+          // Cerdito: hocico ovalado con orificios
+          ctx.fillStyle = t.inner;
+          ctx.beginPath();
+          ctx.ellipse(r, r * 1.17, r * 0.17, r * 0.12, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = t.accent;
+          ctx.beginPath();
+          ctx.arc(r - r * 0.06, r * 1.17, r * 0.03, 0, Math.PI * 2);
+          ctx.arc(r + r * 0.06, r * 1.17, r * 0.03, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (safeIdx === 11) {
+          // Koala: nariz negra ovalada grande
+          ctx.fillStyle = t.accent;
+          ctx.beginPath();
+          ctx.ellipse(r, r * 1.13, r * 0.11, r * 0.14, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (safeIdx === 4 || safeIdx === 9 || safeIdx === 19) {
+          // Ranita, Ajolote, Dragón: sonrisa amplia y simpática
+          ctx.strokeStyle = ink;
+          ctx.beginPath();
+          ctx.arc(r, r * 1.12, r * 0.18, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+          if (safeIdx === 19) {
+            // Fosas nasales del dragón
+            ctx.fillStyle = t.accent;
+            ctx.beginPath();
+            ctx.arc(r - r * 0.07, r * 1.1, r * 0.028, 0, Math.PI * 2);
+            ctx.arc(r + r * 0.07, r * 1.1, r * 0.028, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Hocico estándar con naricita y sonrisa en "w"
+          ctx.fillStyle = (safeIdx === 0 || safeIdx === 2 || safeIdx === 14) ? '#ff7b9c' : t.accent;
+          ctx.beginPath();
+          ctx.ellipse(r, r * 1.13, r * 0.075, r * 0.055, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = ink;
+          ctx.beginPath();
+          ctx.arc(r - r * 0.055, r * 1.2, r * 0.055, 0, Math.PI * 0.85);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(r + r * 0.055, r * 1.2, r * 0.055, Math.PI * 0.15, Math.PI);
+          ctx.stroke();
+
+          // Bigotes para gatito, tigre y nutria
+          if (safeIdx === 2 || safeIdx === 15 || safeIdx === 17) {
+            ctx.beginPath();
+            ctx.moveTo(r - r * 0.34, r * 1.12);
+            ctx.lineTo(r - r * 0.48, r * 1.09);
+            ctx.moveTo(r - r * 0.34, r * 1.19);
+            ctx.lineTo(r - r * 0.48, r * 1.22);
+            ctx.moveTo(r + r * 0.34, r * 1.12);
+            ctx.lineTo(r + r * 0.48, r * 1.09);
+            ctx.moveTo(r + r * 0.34, r * 1.19);
+            ctx.lineTo(r + r * 0.48, r * 1.22);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+        avatarCache.set(key, c);
+        return c;
+      }
+
+      // =========================================================================
+      // 3. ESTADO DE SESIÓN Y PERFIL GUARDADO
+      // =========================================================================
+      const Session = {
+        STORAGE_KEY: 'multisnake_profile_v2',
+        playerName: '',
+        avatar: 0,
+        myColor: 0,
+        lastRoomCode: '',
+        lastAccount: null,
+        online: false,
+        isHost: false,
+        roomCode: '',
+        mySlot: 0,
+        local2P: false,
+        slots: [],
+
+        load() {
+          try {
+            const raw = localStorage.getItem(this.STORAGE_KEY);
+            if (!raw) return;
+            const d = JSON.parse(raw);
+            this.playerName = String(d.playerName || '');
+            this.avatar = Number.isInteger(d.avatar) ? d.avatar : 0;
+            this.myColor = Number.isInteger(d.myColor) ? d.myColor : 0;
+            this.lastRoomCode = String(d.lastRoomCode || '');
+            if (this.playerName) {
+              this.lastAccount = { name: this.playerName, avatar: this.avatar };
+            }
+          } catch (_) {}
+        },
+
+        saveProfile() {
+          try {
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
+              playerName: this.playerName,
+              avatar: this.avatar,
+              myColor: this.myColor,
+              lastRoomCode: this.lastRoomCode
+            }));
+            if (this.playerName) {
+              this.lastAccount = { name: this.playerName, avatar: this.avatar };
+            }
+          } catch (_) {}
+        },
+
+        loginGuest() {
+          if (!this.playerName) this.playerName = '';
+        },
+
+        continueLast() {
+          if (this.lastAccount) {
+            this.playerName = this.lastAccount.name;
+            this.avatar = this.lastAccount.avatar;
+          }
+        },
+
+        logout() {
+          this.playerName = '';
+          this.lastAccount = null;
+          try { localStorage.removeItem(this.STORAGE_KEY); } catch (_) {}
+        },
+
+        setupOffline() {
+          this.online = false;
+          this.isHost = true;
+          this.local2P = false;
+          this.mySlot = 0;
+
+          const freeColors = PALETTE.map((_, i) => i).filter(i => i !== this.myColor);
+          const botNames = ['Bot Luna', 'Bot Nube', 'Bot Sol'];
+          this.slots = [
+            {
+              peerId: 'local_0',
+              isHuman: true,
+              control: 'LOCAL',
+              name: this.playerName || 'Tú',
+              avatar: this.avatar,
+              color: this.myColor
+            },
+            {
+              peerId: 'ai_1',
+              isHuman: false,
+              control: 'AI',
+              name: botNames[0],
+              avatar: 2,
+              color: freeColors[0]
+            },
+            {
+              peerId: 'ai_2',
+              isHuman: false,
+              control: 'AI',
+              name: botNames[1],
+              avatar: 4,
+              color: freeColors[1]
+            },
+            {
+              peerId: 'ai_3',
+              isHuman: false,
+              control: 'AI',
+              name: botNames[2],
+              avatar: 6,
+              color: freeColors[2]
+            }
+          ];
+        },
+
+        setupLocal2P(coop) {
+          this.online = false;
+          this.isHost = true;
+          this.local2P = true;
+          this.mySlot = 0;
+
+          const freeColors = PALETTE.map((_, i) => i).filter(i => i !== this.myColor);
+          const p1 = {
+            peerId: 'local_p1',
+            isHuman: true,
+            control: 'LOCAL',
+            p2: false,
+            name: this.playerName || 'Jugador 1',
+            avatar: this.avatar,
+            color: this.myColor
+          };
+          const p2 = {
+            peerId: 'local_p2',
+            isHuman: true,
+            control: 'LOCAL',
+            p2: true,
+            name: 'Jugador 2',
+            avatar: (this.avatar + 1) % AVATAR_NAMES.length,
+            color: freeColors[0]
+          };
+          const bot1 = {
+            peerId: 'ai_a',
+            isHuman: false,
+            control: 'AI',
+            name: 'Bot Luna',
+            avatar: 3,
+            color: freeColors[1]
+          };
+          const bot2 = {
+            peerId: 'ai_b',
+            isHuman: false,
+            control: 'AI',
+            name: 'Bot Sol',
+            avatar: 7,
+            color: freeColors[2]
+          };
+
+          this.slots = coop ? [p1, p2, bot1, bot2] : [p1, bot1, p2, bot2];
+        }
+      };
+
+      // =========================================================================
+      // 4. RED MULTIJUGADOR ONLINE (INTERNET WEBRTC P2P + CÓDIGO DIRECTO P2P)
+      // =========================================================================
+      const OnlineNet = {
+        PEER_PREFIX: 'multisnake-2v2-room-',
+        peer: null,
+        hostConn: null,
+        clientConns: new Map(),
+        manualPcs: new Map(),
+        myPeerId: '',
+        transport: 'none',
+        bc: null,
+        localLoopTimer: null,
+        localOutbox: [],
+        onLobbyUpdate: null,
+        onMatchStart: null,
+        onDisconnectNotice: null,
+
+        leave() {
+          if (this.localLoopTimer) {
+            clearInterval(this.localLoopTimer);
+            this.localLoopTimer = null;
+          }
+          this.localOutbox = [];
+          if (this.bc) {
+            try { this.bc.close(); } catch (_) {}
+            this.bc = null;
+          }
+          if (this.hostConn) {
+            try { this.hostConn.close(); } catch (_) {}
+            this.hostConn = null;
+          }
+          for (const conn of this.clientConns.values()) {
+            try { conn.close(); } catch (_) {}
+          }
+          this.clientConns.clear();
+          for (const pc of this.manualPcs.values()) {
+            try { pc.close(); } catch (_) {}
+          }
+          this.manualPcs.clear();
+          if (this.peer) {
+            try { this.peer.destroy(); } catch (_) {}
+            this.peer = null;
+          }
+          this.transport = 'none';
+          Session.online = false;
+          Session.roomCode = '';
+        },
+
+        _genCode() {
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let code = '';
+          for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+          return code;
+        },
+
+        _genClientId() {
+          return 'cli_' + Math.random().toString(36).slice(2, 10);
+        },
+
+        _pickFreeColor(preferred) {
+          const taken = new Set(Session.slots.filter(Boolean).map(s => s.color));
+          if (!taken.has(preferred)) return preferred;
+          for (let i = 0; i < PALETTE.length; i++) {
+            if (!taken.has(i)) return i;
+          }
+          return 0;
+        },
+
+        _peerConfig() {
+          return {
+            debug: 0,
+            secure: true,
+            pingInterval: 2500,
+            config: {
+              iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:stun3.l.google.com:19302' },
+                { urls: 'stun:stun4.l.google.com:19302' },
+                { urls: 'stun:global.stun.twilio.com:3478' },
+                {
+                  urls: 'turn:openrelay.metered.ca:80',
+                  username: 'openrelayproject',
+                  credential: 'openrelayproject'
+                },
+                {
+                  urls: 'turn:openrelay.metered.ca:443',
+                  username: 'openrelayproject',
+                  credential: 'openrelayproject'
+                }
+              ],
+              iceCandidatePoolSize: 6
+            }
+          };
+        },
+
+        async _probeLocalServer() {
+          if (!window.location.protocol.startsWith('http')) return false;
+          try {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 900);
+            const r = await fetch('/api/ping', { signal: ctrl.signal });
+            clearTimeout(t);
+            return r.ok;
+          } catch (_) {
+            return false;
+          }
+        },
+
+        _startLocalhostLoop(code, isHost, onFirstOk, onError) {
+          this.transport = 'localhost';
+          let firstDone = false;
+          const tick = async () => {
+            if (!Session.online) return;
+            const outbox = this.localOutbox.splice(0, this.localOutbox.length);
+            try {
+              const res = await fetch('/api/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, clientId: this.myPeerId, isHost, outbox })
+              });
+              if (!res.ok) {
+                if (!firstDone) {
+                  this.leave();
+                  if (onError) onError('No se encontró la sala "' + code + '" en Localhost.');
+                }
+                return;
+              }
+              const data = await res.json();
+              if (!firstDone) {
+                firstDone = true;
+                if (onFirstOk) onFirstOk();
+              }
+              for (const item of (data.inbox || [])) {
+                if (isHost) {
+                  const virtConn = {
+                    peer: item.from,
+                    open: true,
+                    send: (payload) => this.localOutbox.push({ to: item.from, payload })
+                  };
+                  this._handleHostMessage(virtConn, item.payload);
+                } else {
+                  this._handleClientMessage(item.payload);
+                }
+              }
+            } catch (_) {}
+          };
+          tick();
+          this.localLoopTimer = setInterval(tick, 60);
+        },
+
+        _createBroadcastRoom(code, onReady) {
+          this.transport = 'broadcast';
+          const id = 'bc_host_' + code;
+          this.myPeerId = id;
+          Session.online = true;
+          Session.isHost = true;
+          Session.roomCode = code;
+          Session.mySlot = 0;
+          Session.slots = [
+            {
+              peerId: id,
+              isHuman: true,
+              control: 'LOCAL',
+              name: Session.playerName || 'Anfitrión',
+              avatar: Session.avatar,
+              color: Session.myColor
+            },
+            null,
+            null,
+            null
+          ];
+          if (typeof BroadcastChannel !== 'undefined') {
+            this.bc = new BroadcastChannel('multisnake_room_' + code);
+            this.bc.onmessage = (ev) => {
+              const d = ev.data;
+              if (!d || d.to !== 'HOST') return;
+              const virtConn = {
+                peer: d.from,
+                open: true,
+                send: (payload) => this.bc && this.bc.postMessage({ to: d.from, from: id, payload })
+              };
+              this._handleHostMessage(virtConn, d.payload);
+            };
+          }
+          if (onReady) onReady(code);
+        },
+
+        _joinBroadcastRoom(code, onConnected, onError) {
+          if (typeof BroadcastChannel === 'undefined') {
+            if (onError) onError('No se pudo conectar a la sala.');
+            return;
+          }
+          this.transport = 'broadcast';
+          const id = this._genClientId();
+          this.myPeerId = id;
+          this.bc = new BroadcastChannel('multisnake_room_' + code);
+
+          const timeout = setTimeout(() => {
+            if (!Session.online) {
+              this.leave();
+              if (onError) onError('No se encontró la sala "' + code + '".');
+            }
+          }, 2500);
+
+          this.bc.onmessage = (ev) => {
+            const d = ev.data;
+            if (!d || (d.to !== id && d.to !== '*')) return;
+            if (!Session.online) {
+              clearTimeout(timeout);
+              Session.online = true;
+              Session.isHost = false;
+              Session.roomCode = code;
+              this.hostConn = {
+                open: true,
+                send: (payload) => this.bc && this.bc.postMessage({ to: 'HOST', from: id, payload }),
+                close: () => {}
+              };
+              if (onConnected) onConnected();
+            }
+            this._handleClientMessage(d.payload);
+          };
+
+          this.bc.postMessage({
+            to: 'HOST',
+            from: id,
+            payload: {
+              type: 'join_req',
+              name: Session.playerName || 'Jugador',
+              avatar: Session.avatar,
+              color: Session.myColor
+            }
+          });
+        },
+
+        async createRoom(onReady, onError) {
+          this.leave();
+          const code = this._genCode();
+
+          if (typeof Peer !== 'undefined') {
+            try {
+              const peer = new Peer(this.PEER_PREFIX + code, this._peerConfig());
+              this.peer = peer;
+              this.transport = 'peerjs';
+
+              const openTimeout = setTimeout(async () => {
+                if (!Session.online) {
+                  try { peer.destroy(); } catch (_) {}
+                  this.peer = null;
+                  if (await this._probeLocalServer()) {
+                    this._startLocalhostHost(code, onReady, onError);
+                  } else {
+                    this._createBroadcastRoom(code, onReady);
+                  }
+                }
+              }, 6000);
+
+              peer.on('open', (id) => {
+                clearTimeout(openTimeout);
+                this.myPeerId = id;
+                Session.online = true;
+                Session.isHost = true;
+                Session.roomCode = code;
+                Session.mySlot = 0;
+                Session.slots = [
+                  {
+                    peerId: id,
+                    isHuman: true,
+                    control: 'LOCAL',
+                    name: Session.playerName || 'Anfitrión',
+                    avatar: Session.avatar,
+                    color: Session.myColor
+                  },
+                  null,
+                  null,
+                  null
+                ];
+                onReady(code);
+              });
+
+              peer.on('connection', (conn) => {
+                conn.on('open', () => {
+                  this.clientConns.set(conn.peer, conn);
+                });
+                conn.on('data', (data) => {
+                  if (!this.clientConns.has(conn.peer)) {
+                    this.clientConns.set(conn.peer, conn);
+                  }
+                  this._handleHostMessage(conn, data);
+                });
+                conn.on('close', () => this._dropHostClient(conn.peer));
+                conn.on('error', () => this._dropHostClient(conn.peer));
+              });
+
+              peer.on('error', async () => {
+                if (!Session.online) {
+                  clearTimeout(openTimeout);
+                  try { peer.destroy(); } catch (_) {}
+                  this.peer = null;
+                  if (await this._probeLocalServer()) {
+                    this._startLocalhostHost(code, onReady, onError);
+                  } else {
+                    this._createBroadcastRoom(code, onReady);
+                  }
+                }
+              });
+              return;
+            } catch (_) {}
+          }
+
+          if (await this._probeLocalServer()) {
+            this._startLocalhostHost(code, onReady, onError);
+          } else {
+            this._createBroadcastRoom(code, onReady);
+          }
+        },
+
+        _startLocalhostHost(code, onReady, onError) {
+          const id = this._genClientId();
+          this.myPeerId = id;
+          Session.online = true;
+          Session.isHost = true;
+          Session.roomCode = code;
+          Session.mySlot = 0;
+          Session.slots = [
+            {
+              peerId: id,
+              isHuman: true,
+              control: 'LOCAL',
+              name: Session.playerName || 'Anfitrión',
+              avatar: Session.avatar,
+              color: Session.myColor
+            },
+            null,
+            null,
+            null
+          ];
+          this.localOutbox.push({ to: '*', payload: { type: 'lobby_sync', slots: Session.slots } });
+          this._startLocalhostLoop(code, true, () => onReady(code), onError);
+        },
+
+        _startLocalhostClient(cleanCode, onConnected, onError) {
+          const id = this._genClientId();
+          this.myPeerId = id;
+          Session.online = true;
+          Session.isHost = false;
+          Session.roomCode = cleanCode;
+          Session.lastRoomCode = cleanCode;
+          Session.saveProfile();
+
+          this.hostConn = {
+            open: true,
+            send: (payload) => this.localOutbox.push({ to: 'HOST', payload }),
+            close: () => { this.hostConn.open = false; }
+          };
+          this.localOutbox.push({
+            to: 'HOST',
+            payload: {
+              type: 'join_req',
+              name: Session.playerName || 'Jugador',
+              avatar: Session.avatar,
+              color: Session.myColor
+            }
+          });
+          this._startLocalhostLoop(cleanCode, false, onConnected, onError);
+        },
+
+        async joinRoom(rawCode, onConnected, onError) {
+          this.leave();
+          const trimmed = rawCode.trim();
+          if (trimmed.startsWith('MS1:')) {
+            onError('Has pegado una invitación P2P directa. Pulsa el botón "🔗 CONEXIÓN P2P DIRECTA (SIN SERVIDOR)" de abajo para pegarla.');
+            return;
+          }
+          const cleanCode = trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (!cleanCode) {
+            onError('Introduce un código de sala válido.');
+            return;
+          }
+
+          if (typeof Peer !== 'undefined') {
+            try {
+              const peer = new Peer(undefined, this._peerConfig());
+              this.peer = peer;
+              this.transport = 'peerjs';
+              let retryTimer = null;
+
+              const cleanupTimers = () => {
+                if (retryTimer) { clearInterval(retryTimer); retryTimer = null; }
+              };
+
+              const fallbackToLocal = async (errMsg) => {
+                cleanupTimers();
+                try { peer.destroy(); } catch (_) {}
+                this.peer = null;
+                if (await this._probeLocalServer()) {
+                  this._startLocalhostClient(cleanCode, onConnected, onError);
+                } else if (typeof BroadcastChannel !== 'undefined' && window.location.protocol === 'about:') {
+                  this._joinBroadcastRoom(cleanCode, onConnected, onError);
+                } else {
+                  onError(errMsg || 'No se encontró la sala "' + cleanCode + '". Si vuestro router bloquea el servidor automático, usad "🔗 Conexión P2P Directa (100% sin servidor)".');
+                }
+              };
+
+              const peerOpenTimer = setTimeout(() => {
+                if (!Session.online) {
+                  fallbackToLocal('El servidor automático no responde. Usa "🔗 Conexión P2P Directa (sin servidor)" justo debajo.');
+                }
+              }, 7000);
+
+              peer.on('open', (id) => {
+                clearTimeout(peerOpenTimer);
+                this.myPeerId = id;
+
+                const attemptConnect = () => {
+                  if (Session.online || this.peer !== peer) return;
+                  if (this.hostConn) { try { this.hostConn.close(); } catch (_) {} }
+                  const conn = peer.connect(this.PEER_PREFIX + cleanCode, { reliable: true });
+                  this.hostConn = conn;
+
+                  conn.on('open', () => {
+                    cleanupTimers();
+                    clearTimeout(overallTimeout);
+                    Session.online = true;
+                    Session.isHost = false;
+                    Session.roomCode = cleanCode;
+                    Session.lastRoomCode = cleanCode;
+                    Session.saveProfile();
+                    conn.send({
+                      type: 'join_req',
+                      name: Session.playerName || 'Jugador',
+                      avatar: Session.avatar,
+                      color: Session.myColor
+                    });
+                    if (onConnected) onConnected();
+                  });
+
+                  conn.on('data', (msg) => this._handleClientMessage(msg));
+
+                  conn.on('close', () => {
+                    if (Session.online && this.onDisconnectNotice) {
+                      this.leave();
+                      this.onDisconnectNotice('Se ha perdido la conexión con el anfitrión.');
+                    }
+                  });
+                };
+
+                attemptConnect();
+                retryTimer = setInterval(attemptConnect, 2500);
+
+                const overallTimeout = setTimeout(() => {
+                  if (!Session.online) {
+                    fallbackToLocal('No se encontró la sala "' + cleanCode + '". Comprueba que el anfitrión tenga la sala abierta o usa "🔗 Conexión P2P Directa".');
+                  }
+                }, 11000);
+              });
+
+              peer.on('error', (err) => {
+                if (!Session.online && err && err.type !== 'peer-unavailable') {
+                  clearTimeout(peerOpenTimer);
+                  fallbackToLocal('Error de red al conectar. Prueba con "🔗 Conexión P2P Directa (sin servidor)".');
+                }
+              });
+              return;
+            } catch (_) {}
+          }
+
+          if (await this._probeLocalServer()) {
+            this._startLocalhostClient(cleanCode, onConnected, onError);
+          } else {
+            this._joinBroadcastRoom(cleanCode, onConnected, onError);
+          }
+        },
+
+        // -----------------------------------------------------------------
+        // P2P DIRECTO 100% SIN SERVIDOR (WEBRTC DATA CHANNEL MANUAL MS1/MS2)
+        // -----------------------------------------------------------------
+        _initDirectHostRoom(onReady) {
+          this.leave();
+          const code = this._genCode();
+          const id = 'p2p_host_' + code;
+          this.myPeerId = id;
+          this.transport = 'direct-p2p';
+          Session.online = true;
+          Session.isHost = true;
+          Session.roomCode = code;
+          Session.mySlot = 0;
+          Session.slots = [
+            {
+              peerId: id,
+              isHuman: true,
+              control: 'LOCAL',
+              name: Session.playerName || 'Anfitrión',
+              avatar: Session.avatar,
+              color: Session.myColor
+            },
+            null,
+            null,
+            null
+          ];
+          if (onReady) onReady(code);
+        },
+
+        _waitIceComplete(pc, timeoutMs = 2500) {
+          return new Promise((resolve) => {
+            if (pc.iceGatheringState === 'complete') {
+              resolve();
+              return;
+            }
+            const timer = setTimeout(resolve, timeoutMs);
+            pc.onicegatheringstatechange = () => {
+              if (pc.iceGatheringState === 'complete') {
+                clearTimeout(timer);
+                resolve();
+              }
+            };
+          });
+        },
+
+        async createDirectInviteToken() {
+          const guestId = this._genClientId();
+          const pc = new RTCPeerConnection(this._peerConfig().config);
+          this.manualPcs.set(guestId, pc);
+
+          const dc = pc.createDataChannel('multisnake', { ordered: true });
+          const virtConn = {
+            peer: guestId,
+            get open() { return dc.readyState === 'open'; },
+            send: (payload) => {
+              if (dc.readyState === 'open') {
+                try { dc.send(JSON.stringify(payload)); } catch (_) {}
+              }
+            },
+            close: () => { try { pc.close(); } catch (_) {} }
+          };
+
+          dc.onopen = () => {
+            this.clientConns.set(guestId, virtConn);
+          };
+          dc.onmessage = (ev) => {
+            try {
+              const data = JSON.parse(ev.data);
+              if (!this.clientConns.has(guestId)) this.clientConns.set(guestId, virtConn);
+              this._handleHostMessage(virtConn, data);
+            } catch (_) {}
+          };
+          dc.onclose = () => this._dropHostClient(guestId);
+          pc.onconnectionstatechange = () => {
+            if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected' || pc.connectionState === 'closed') {
+              this._dropHostClient(guestId);
+            }
+          };
+
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await this._waitIceComplete(pc, 2500);
+
+          const payload = {
+            g: guestId,
+            c: Session.roomCode,
+            sdp: pc.localDescription
+          };
+          return 'MS1:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        },
+
+        async acceptDirectAnswerToken(rawToken) {
+          const clean = rawToken.trim();
+          if (!clean.startsWith('MS2:')) throw new Error('Formato inválido');
+          const jsonStr = decodeURIComponent(escape(atob(clean.slice(4))));
+          const data = JSON.parse(jsonStr);
+          const pc = this.manualPcs.get(data.g);
+          if (!pc || !data.sdp) throw new Error('Invitación no encontrada');
+          await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+        },
+
+        async joinWithDirectInviteToken(rawToken, onConnected) {
+          const clean = rawToken.trim();
+          if (!clean.startsWith('MS1:')) throw new Error('Formato inválido');
+          const jsonStr = decodeURIComponent(escape(atob(clean.slice(4))));
+          const data = JSON.parse(jsonStr);
+          if (!data.g || !data.sdp) throw new Error('Token incompleto');
+
+          this.leave();
+          this.myPeerId = data.g;
+          this.transport = 'direct-p2p';
+
+          const pc = new RTCPeerConnection(this._peerConfig().config);
+          this.manualPcs.set('host', pc);
+
+          pc.ondatachannel = (ev) => {
+            const dc = ev.channel;
+            const hostConn = {
+              get open() { return dc.readyState === 'open'; },
+              send: (payload) => {
+                if (dc.readyState === 'open') {
+                  try { dc.send(JSON.stringify(payload)); } catch (_) {}
+                }
+              },
+              close: () => { try { pc.close(); } catch (_) {} }
+            };
+            this.hostConn = hostConn;
+
+            dc.onopen = () => {
+              Session.online = true;
+              Session.isHost = false;
+              Session.roomCode = data.c || 'P2P';
+              hostConn.send({
+                type: 'join_req',
+                name: Session.playerName || 'Jugador',
+                avatar: Session.avatar,
+                color: Session.myColor
+              });
+              if (onConnected) onConnected();
+            };
+
+            dc.onmessage = (msgEv) => {
+              try {
+                this._handleClientMessage(JSON.parse(msgEv.data));
+              } catch (_) {}
+            };
+
+            dc.onclose = () => {
+              if (Session.online && this.onDisconnectNotice) {
+                this.leave();
+                this.onDisconnectNotice('Se ha cerrado la conexión P2P con el anfitrión.');
+              }
+            };
+          };
+
+          await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await this._waitIceComplete(pc, 2500);
+
+          const ansPayload = {
+            g: data.g,
+            sdp: pc.localDescription
+          };
+          return 'MS2:' + btoa(unescape(encodeURIComponent(JSON.stringify(ansPayload))));
+        },
+
+        _handleClientMessage(msg) {
+          if (!msg) return;
+          if (msg.type === 'join_err') {
+            this.leave();
+            if (this.onDisconnectNotice) this.onDisconnectNotice(msg.reason || 'La sala está llena.');
+          } else if (msg.type === 'lobby_sync') {
+            Session.slots = msg.slots;
+            const myIdx = Session.slots.findIndex(s => s && s.peerId === this.myPeerId);
+            if (myIdx !== -1) {
+              Session.mySlot = myIdx;
+              Session.myColor = Session.slots[myIdx].color;
+            }
+            if (this.onLobbyUpdate) this.onLobbyUpdate();
+          } else if (msg.type === 'match_start') {
+            Session.slots = msg.slots;
+            const myIdx = Session.slots.findIndex(s => s && s.peerId === this.myPeerId);
+            if (myIdx !== -1) Session.mySlot = myIdx;
+            if (this.onMatchStart) this.onMatchStart();
+          } else if (msg.type === 'state_sync') {
+            if (GameEngine.active) GameEngine.applyNetState(msg.state);
+          }
+        },
+
+        _handleHostMessage(conn, msg) {
+          if (!msg || !Session.isHost) return;
+          if (msg.type === 'join_req') {
+            const existing = Session.slots.findIndex(s => s && s.peerId === conn.peer);
+            if (existing === -1) {
+              const preferredOrder = [2, 1, 3, 0];
+              const freeSlot = preferredOrder.find(idx => !Session.slots[idx]);
+              if (freeSlot === undefined) {
+                conn.send({ type: 'join_err', reason: 'La sala ya está completa (4/4).' });
+                return;
+              }
+              Session.slots[freeSlot] = {
+                peerId: conn.peer,
+                isHuman: true,
+                control: 'REMOTE',
+                name: String(msg.name || 'Jugador').slice(0, 14),
+                avatar: Number.isInteger(msg.avatar) ? msg.avatar : 0,
+                color: this._pickFreeColor(Number.isInteger(msg.color) ? msg.color : 0)
+              };
+            }
+            this.broadcastLobby();
+          } else if (msg.type === 'pick_color') {
+            const idx = Session.slots.findIndex(s => s && s.peerId === conn.peer);
+            if (idx !== -1 && !Session.slots.some((s, j) => j !== idx && s && s.color === msg.color)) {
+              Session.slots[idx].color = msg.color;
+              this.broadcastLobby();
+            }
+          } else if (msg.type === 'swap_slot') {
+            const idx = Session.slots.findIndex(s => s && s.peerId === conn.peer);
+            const target = msg.target;
+            if (idx !== -1 && target >= 0 && target < 4 && !Session.slots[target]) {
+              Session.slots[target] = Session.slots[idx];
+              Session.slots[idx] = null;
+              this.broadcastLobby();
+            }
+          } else if (msg.type === 'input') {
+            const idx = Session.slots.findIndex(s => s && s.peerId === conn.peer);
+            if (idx !== -1 && GameEngine.active && msg.dir) {
+              GameEngine.setDir(idx, msg.dir);
+            }
+          }
+        },
+
+        _dropHostClient(peerId) {
+          this.clientConns.delete(peerId);
+          const idx = Session.slots.findIndex(s => s && s.peerId === peerId);
+          if (idx !== -1) {
+            if (GameEngine.active) {
+              Session.slots[idx].control = 'AI';
+              Session.slots[idx].name += ' (IA)';
+            } else {
+              Session.slots[idx] = null;
+              this.broadcastLobby();
+            }
+          }
+        },
+
+        _sendToAllClients(payload) {
+          if (this.transport === 'localhost') {
+            this.localOutbox.push({ to: '*', payload });
+          } else if (this.transport === 'broadcast' && this.bc) {
+            this.bc.postMessage({ to: '*', from: this.myPeerId, payload });
+          } else {
+            for (const conn of this.clientConns.values()) {
+              if (conn.open) conn.send(payload);
+            }
+          }
+        },
+
+        broadcastLobby() {
+          if (!Session.isHost) return;
+          this._sendToAllClients({ type: 'lobby_sync', slots: Session.slots });
+          if (this.onLobbyUpdate) this.onLobbyUpdate();
+        },
+
+        startOnlineMatch() {
+          if (!Session.isHost) return;
+          const used = new Set(Session.slots.filter(Boolean).map(s => s.color));
+          const freeColors = [];
+          for (let c = 0; c < PALETTE.length; c++) {
+            if (!used.has(c)) freeColors.push(c);
+          }
+          const botNames = ['Bot Luna', 'Bot Nube', 'Bot Sol', 'Bot Estrella'];
+          let bIdx = 0;
+          for (let i = 0; i < 4; i++) {
+            if (!Session.slots[i]) {
+              Session.slots[i] = {
+                peerId: 'ai_' + i,
+                isHuman: false,
+                control: 'AI',
+                name: botNames[bIdx],
+                avatar: (i * 3 + 2) % AVATAR_NAMES.length,
+                color: freeColors[bIdx % freeColors.length]
+              };
+              bIdx++;
+            }
+          }
+          this._sendToAllClients({ type: 'match_start', slots: Session.slots });
+          if (this.onMatchStart) this.onMatchStart();
+        },
+
+        broadcastState(stateObj) {
+          if (!Session.isHost || !Session.online) return;
+          this._sendToAllClients({ type: 'state_sync', state: stateObj });
+        },
+
+        sendInput(dir) {
+          if (Session.isHost) {
+            GameEngine.setDir(Session.mySlot, dir);
+          } else if (this.hostConn && this.hostConn.open) {
+            this.hostConn.send({ type: 'input', dir });
+          }
+        },
+
+        pickColor(colorIdx) {
+          if (Session.slots.some((s, j) => j !== Session.mySlot && s && s.color === colorIdx)) return;
+          Session.myColor = colorIdx;
+          Session.saveProfile();
+          if (Session.isHost) {
+            if (Session.slots[Session.mySlot]) Session.slots[Session.mySlot].color = colorIdx;
+            this.broadcastLobby();
+          } else if (this.hostConn && this.hostConn.open) {
+            this.hostConn.send({ type: 'pick_color', color: colorIdx });
+          }
+        },
+
+        requestSlot(targetIdx) {
+          if (targetIdx < 0 || targetIdx >= 4 || Session.slots[targetIdx]) return;
+          if (Session.isHost) {
+            Session.slots[targetIdx] = Session.slots[Session.mySlot];
+            Session.slots[Session.mySlot] = null;
+            Session.mySlot = targetIdx;
+            this.broadcastLobby();
+          } else if (this.hostConn && this.hostConn.open) {
+            this.hostConn.send({ type: 'swap_slot', target: targetIdx });
+          }
+        }
+      };
+
+      // =========================================================================
+      // 5. FONDO ANIMADO 2.5D DEL MENÚ
+      // =========================================================================
+      const MenuBackground = {
+        time: 0,
+        snakes: [],
+        cubes: [],
+
+        init() {
+          const configs = [
+            { A: 420, B: 165, fa: 0.31, fb: 0.47, pa: 0.0, pb: 1.0, oy: 360, color: PALETTE[0].hex },
+            { A: 350, B: 190, fa: 0.23, fb: 0.37, pa: 2.0, pb: 0.5, oy: 410, color: PALETTE[1].hex },
+            { A: 460, B: 145, fa: 0.27, fb: 0.41, pa: 4.0, pb: 2.2, oy: 330, color: PALETTE[2].hex },
+            { A: 310, B: 205, fa: 0.35, fb: 0.29, pa: 5.5, pb: 3.7, oy: 430, color: PALETTE[4].hex }
+          ];
+          this.snakes = configs.map(cfg => {
+            const s = { cfg, tt: cfg.pa, trail: [] };
+            for (let i = 0; i < 240; i++) this.advanceSnake(s, 0.05);
+            return s;
+          });
+
+          const cubeColors = ['#293357', '#f7f7ff', '#ffbf40', '#ff85b3'];
+          this.cubes = Array.from({ length: 14 }, (_, i) => ({
+            x: 110 + Math.random() * 1060,
+            y: 120 + Math.random() * 520,
+            size: 22 + (i % 3) * 6,
+            color: cubeColors[i % cubeColors.length],
+            phase: Math.random() * Math.PI * 2
+          }));
+        },
+
+        pathPoint(cfg, tt) {
+          return {
+            x: 640 + cfg.A * Math.sin(cfg.fa * tt + cfg.pa),
+            y: cfg.oy + cfg.B * Math.sin(cfg.fb * tt + cfg.pb)
+          };
+        },
+
+        advanceSnake(s, dt) {
+          const cfg = s.cfg;
+          let remaining = 150 * dt;
+          while (remaining > 0) {
+            const step = Math.min(remaining, 6);
+            remaining -= step;
+            const vx = cfg.A * cfg.fa * Math.cos(cfg.fa * s.tt + cfg.pa);
+            const vy = cfg.B * cfg.fb * Math.cos(cfg.fb * s.tt + cfg.pb);
+            const v = Math.max(Math.hypot(vx, vy), 30);
+            s.tt += step / v;
+            const pt = this.pathPoint(cfg, s.tt);
+            s.trail.push(pt);
+            if (s.trail.length > 220) s.trail.shift();
+          }
+        },
+
+        update(dt) {
+          this.time += dt;
+          for (const s of this.snakes) this.advanceSnake(s, dt);
+        },
+
+        draw(ctx) {
+          const grad = ctx.createLinearGradient(0, 0, 0, SCREEN.H);
+          grad.addColorStop(0, '#a3c9f5');
+          grad.addColorStop(1, '#cce6fa');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, SCREEN.W, SCREEN.H);
+
+          const tile = 64;
+          for (let x = 0; x < SCREEN.W; x += tile) {
+            for (let y = 0; y < SCREEN.H; y += tile) {
+              const isAlt = ((x / tile + y / tile) % 2) === 0;
+              ctx.fillStyle = isAlt ? 'rgba(255,255,255,0.22)' : 'rgba(130,175,225,0.14)';
+              ctx.fillRect(x, y, tile, tile);
+            }
+          }
+
+          for (const c of this.cubes) {
+            const bob = Math.sin(this.time * 2.2 + c.phase) * 8;
+            ctx.save();
+            ctx.translate(c.x, c.y + bob);
+            ctx.fillStyle = 'rgba(20, 40, 80, 0.16)';
+            ctx.beginPath();
+            ctx.ellipse(0, c.size * 0.85 - bob * 0.4, c.size * 0.65, c.size * 0.25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.rotate(Math.sin(this.time * 1.1 + c.phase) * 0.25);
+            ctx.fillStyle = c.color;
+            ctx.strokeStyle = 'rgba(26,41,77,0.35)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-c.size / 2, -c.size / 2, c.size, c.size, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (const s of this.snakes) {
+            const trail = s.trail;
+            if (trail.length < 40) continue;
+            const segments = 24;
+            const stepIdx = 7;
+            const lightCol = lighten(s.cfg.color, 0.35);
+            const darkCol = darken(s.cfg.color, 0.35);
+
+            for (let j = segments - 1; j >= 0; j--) {
+              const idx = Math.max(0, trail.length - 1 - j * stepIdx);
+              const pt = trail[idx];
+              const f = j / (segments - 1);
+              const r = 24 * (1 - f) + 12 * f;
+              const bounce = Math.max(0, Math.sin(this.time * 3.5 - j * 0.45)) * 6;
+
+              ctx.fillStyle = 'rgba(20, 40, 80, 0.14)';
+              ctx.beginPath();
+              ctx.ellipse(pt.x, pt.y + r * 0.75, r * 0.95, r * 0.42, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              const col = lerpColor(lightCol, darkCol, f);
+              ctx.fillStyle = rgbToCss(col);
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y - bounce, r, 0, Math.PI * 2);
+              ctx.fill();
+
+              if (j === 0) {
+                const prev = trail[Math.max(0, trail.length - 6)];
+                const ang = Math.atan2(pt.y - prev.y, pt.x - prev.x);
+                ctx.save();
+                ctx.translate(pt.x, pt.y - bounce);
+                ctx.rotate(ang);
+                for (const sy of [-9, 9]) {
+                  ctx.fillStyle = '#ffffff';
+                  ctx.beginPath();
+                  ctx.arc(10, sy, 6.5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.fillStyle = '#14141f';
+                  ctx.beginPath();
+                  ctx.arc(12, sy, 3.5, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+              }
+            }
+          }
+        }
+      };
+
+      // =========================================================================
+      // 6. MOTOR DE PARTIDA (2 VS 2 EN TABLERO 50x26)
+      // =========================================================================
+      const GameEngine = {
+        active: false,
+        state: State.PLAYING,
+        snakes: [],
+        walls: new Set(),
+        items: new Map(),
+        timeLeft: GAME_TIME,
+        countdown: COUNTDOWN_TIME,
+        spawnItemT: 0,
+        spawnWallT: 0,
+        netAcc: 0,
+        onFinishedCallback: null,
+        finishedNotified: false,
+
+        key(x, y) { return `${x},${y}`; },
+        parseKey(k) { const [x, y] = k.split(',').map(Number); return { x, y }; },
+
+        start(onFinished) {
+          this.active = true;
+          this.state = State.PLAYING;
+          this.walls.clear();
+          this.items.clear();
+          this.snakes = [];
+          this.timeLeft = GAME_TIME;
+          this.countdown = COUNTDOWN_TIME;
+          this.spawnItemT = 0;
+          this.spawnWallT = 0;
+          this.netAcc = 0;
+          this.onFinishedCallback = onFinished;
+          this.finishedNotified = false;
+
+          for (let i = 0; i < 4; i++) {
+            const s = {
+              alive: true,
+              body: [],
+              dir: { ...START_DIR[i] },
+              nextDir: { ...START_DIR[i] },
+              score: 0,
+              acc: 0,
+              mult: 1.0,
+              multT: 0,
+              grow: 0,
+              respawnT: 0
+            };
+            this.placeSnake(s, START_POS[i], START_DIR[i]);
+            this.snakes.push(s);
+          }
+
+          if (!Session.online || Session.isHost) {
+            for (let k = 0; k < 5; k++) this.spawnItem(Item.FOOD);
+          }
+        },
+
+        stop() {
+          this.active = false;
+        },
+
+        placeSnake(s, pos, dir) {
+          s.alive = true;
+          s.dir = { ...dir };
+          s.nextDir = { ...dir };
+          s.body = [
+            { x: pos.x, y: pos.y },
+            { x: pos.x - dir.x, y: pos.y - dir.y },
+            { x: pos.x - dir.x * 2, y: pos.y - dir.y * 2 }
+          ];
+          s.grow = 0;
+          s.acc = 0;
+          s.mult = 1.0;
+          s.multT = 0;
+        },
+
+        setDir(i, dir) {
+          if (i < 0 || i >= this.snakes.length) return;
+          const s = this.snakes[i];
+          if (!s.alive) return;
+          if (dir.x === -s.dir.x && dir.y === -s.dir.y) return;
+          s.nextDir = { ...dir };
+        },
+
+        update(dt) {
+          if (!this.active) return;
+
+          if (!Session.online || Session.isHost) {
+            this.simulate(dt);
+            if (Session.online && Session.isHost) {
+              this.netAcc += dt;
+              if (this.netAcc >= 0.05) {
+                this.netAcc = 0;
+                OnlineNet.broadcastState(this.packState());
+              }
+            }
+          }
+
+          if (this.state === State.ENDED && !this.finishedNotified) {
+            this.finishedNotified = true;
+            if (this.onFinishedCallback) this.onFinishedCallback();
+          }
+        },
+
+        simulate(dt) {
+          if (this.state !== State.PLAYING) return;
+          if (this.countdown > 0) {
+            this.countdown = Math.max(0, this.countdown - dt);
+            return;
+          }
+          this.timeLeft -= dt;
+          if (this.timeLeft <= 0) {
+            this.timeLeft = 0;
+            this.state = State.ENDED;
+            return;
+          }
+          this.updateSpawns(dt);
+          for (let i = 0; i < 4; i++) {
+            this.updateSnake(i, dt);
+          }
+        },
+
+        updateSnake(i, dt) {
+          const s = this.snakes[i];
+          if (!s.alive) {
+            s.respawnT -= dt;
+            if (s.respawnT <= 0) this.tryRespawn(i);
+            return;
+          }
+          if (s.multT > 0) {
+            s.multT -= dt;
+            if (s.multT <= 0) s.mult = 1.0;
+          }
+          s.acc += dt;
+          const interval = BASE_STEP / s.mult;
+          if (s.acc >= interval) {
+            s.acc -= interval;
+            this.stepSnake(i);
+          }
+        },
+
+        stepSnake(i) {
+          const s = this.snakes[i];
+          const slot = Session.slots[i];
+          if (slot && slot.control === 'AI') {
+            this.aiChoose(i);
+          }
+          const dir = s.nextDir;
+          s.dir = { ...dir };
+          const head = { x: s.body[0].x + dir.x, y: s.body[0].y + dir.y };
+
+          if (s.grow > 0) {
+            s.grow -= 1;
+          } else {
+            s.body.pop();
+          }
+
+          if (this.isBlocked(head.x, head.y)) {
+            this.killSnake(i);
+            return;
+          }
+
+          s.body.unshift(head);
+          const k = this.key(head.x, head.y);
+          if (this.items.has(k)) {
+            const t = this.items.get(k);
+            if (t === Item.FOOD) {
+              s.grow += 1;
+              s.score += 1;
+            } else if (t === Item.BIG) {
+              s.grow += 2;
+              s.score += 2;
+            } else if (t === Item.SLOW) {
+              s.mult = 1.0 - SPEED_FACTOR;
+              s.multT = SPEED_EFFECT_TIME;
+            } else if (t === Item.FAST) {
+              s.mult = 1.0 + SPEED_FACTOR;
+              s.multT = SPEED_EFFECT_TIME;
+            }
+            this.items.delete(k);
+          }
+        },
+
+        killSnake(i) {
+          const s = this.snakes[i];
+          s.alive = false;
+          s.body = [];
+          s.score = 0;
+          s.grow = 0;
+          s.respawnT = RESPAWN_TIME;
+        },
+
+        isBlocked(x, y) {
+          if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
+          if (this.walls.has(this.key(x, y))) return true;
+          for (const s of this.snakes) {
+            if (s.alive) {
+              for (const seg of s.body) {
+                if (seg.x === x && seg.y === y) return true;
+              }
+            }
+          }
+          return false;
+        },
+
+        tryRespawn(i) {
+          for (let attempt = 0; attempt < 200; attempt++) {
+            const cx = 5 + Math.floor(Math.random() * (COLS - 10));
+            const cy = 5 + Math.floor(Math.random() * (ROWS - 10));
+            if (this.areaFree(cx, cy, 4)) {
+              const d = ALL_DIRS[Math.floor(Math.random() * 4)];
+              this.placeSnake(this.snakes[i], { x: cx, y: cy }, d);
+              this.items.delete(this.key(cx, cy));
+              return;
+            }
+          }
+          this.snakes[i].respawnT = 0.3;
+        },
+
+        areaFree(cx, cy, r) {
+          for (let dx = -r; dx <= r; dx++) {
+            for (let dy = -r; dy <= r; dy++) {
+              const x = cx + dx, y = cy + dy;
+              if (this.walls.has(this.key(x, y))) return false;
+              for (const s of this.snakes) {
+                if (s.alive && s.body.some(seg => seg.x === x && seg.y === y)) return false;
+              }
+            }
+          }
+          return true;
+        },
+
+        updateSpawns(dt) {
+          const elapsed = GAME_TIME - this.timeLeft;
+          this.spawnItemT -= dt;
+          if (this.spawnItemT <= 0) {
+            this.spawnItemT = 1.0;
+            if (this.countFood() < MAX_FOOD) {
+              if (elapsed >= PHASE2_AT && Math.floor(Math.random() * BIG_CHANCE) === 0) {
+                this.spawnItem(Item.BIG);
+              } else {
+                this.spawnItem(Item.FOOD);
+              }
+            }
+            if (elapsed >= PHASE3_AT && Math.floor(Math.random() * SPEED_CHANCE) === 0) {
+              this.spawnItem(Math.random() < 0.5 ? Item.SLOW : Item.FAST);
+            }
+          }
+          if (elapsed >= PHASE3_AT) {
+            this.spawnWallT -= dt;
+            if (this.spawnWallT <= 0) {
+              this.spawnWallT = 2.0;
+              if (this.walls.size < MAX_WALLS) this.spawnWall();
+            }
+          }
+        },
+
+        countFood() {
+          let n = 0;
+          for (const t of this.items.values()) {
+            if (t === Item.FOOD || t === Item.BIG) n++;
+          }
+          return n;
+        },
+
+        isFree(x, y) {
+          if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
+          const k = this.key(x, y);
+          if (this.walls.has(k) || this.items.has(k)) return false;
+          for (const s of this.snakes) {
+            if (s.alive && s.body.some(seg => seg.x === x && seg.y === y)) return false;
+          }
+          return true;
+        },
+
+        randomFree() {
+          for (let attempt = 0; attempt < 100; attempt++) {
+            const x = Math.floor(Math.random() * COLS);
+            const y = Math.floor(Math.random() * ROWS);
+            if (this.isFree(x, y)) return { x, y };
+          }
+          return null;
+        },
+
+        spawnItem(t) {
+          const c = this.randomFree();
+          if (c) this.items.set(this.key(c.x, c.y), t);
+        },
+
+        spawnWall() {
+          for (let attempt = 0; attempt < 50; attempt++) {
+            const c = this.randomFree();
+            if (!c) return;
+            let ok = true;
+            for (const s of this.snakes) {
+              if (!s.alive) continue;
+              const h = s.body[0];
+              const d = s.dir;
+              for (let k = 0; k < 6; k++) {
+                if (h.x + d.x * k === c.x && h.y + d.y * k === c.y) ok = false;
+              }
+            }
+            if (ok) {
+              this.walls.add(this.key(c.x, c.y));
+              return;
+            }
+          }
+        },
+
+        aiChoose(i) {
+          const s = this.snakes[i];
+          const cur = s.dir;
+          const head = s.body[0];
+          const candidates = [
+            cur,
+            { x: cur.y, y: -cur.x },
+            { x: -cur.y, y: cur.x }
+          ];
+          const options = candidates.filter(d => !this.isBlocked(head.x + d.x, head.y + d.y));
+          if (options.length === 0) return;
+
+          let best = options[0];
+          let bestScore = -1e9;
+          for (const d of options) {
+            const nx = head.x + d.x;
+            const ny = head.y + d.y;
+            let sc = Math.min(this.flood(nx, ny, 40), 30) * 2.0;
+            sc -= this.distToTarget(nx, ny);
+            if (d.x === cur.x && d.y === cur.y) sc += 0.5;
+            if (this.items.get(this.key(nx, ny)) === Item.SLOW) sc -= 8.0;
+
+            for (let j = 0; j < 4; j++) {
+              if (j !== i && this.snakes[j].alive) {
+                const oh = this.snakes[j].body[0];
+                if (Math.abs(oh.x - nx) + Math.abs(oh.y - ny) <= 1) sc -= 6.0;
+              }
+            }
+            if (Math.random() < 0.05) sc += Math.random() * 6.0;
+            if (sc > bestScore) {
+              bestScore = sc;
+              best = d;
+            }
+          }
+          s.nextDir = { ...best };
+        },
+
+        flood(sx, sy, limit) {
+          const seen = new Set([this.key(sx, sy)]);
+          const q = [{ x: sx, y: sy }];
+          let n = 0;
+          while (q.length > 0 && n < limit) {
+            const c = q.shift();
+            n++;
+            for (const d of ALL_DIRS) {
+              const nx = c.x + d.x, ny = c.y + d.y;
+              const k = this.key(nx, ny);
+              if (seen.has(k) || this.isBlocked(nx, ny)) continue;
+              seen.add(k);
+              q.push({ x: nx, y: ny });
+            }
+          }
+          return n;
+        },
+
+        distToTarget(x, y) {
+          let best = 999;
+          for (const [k, t] of this.items.entries()) {
+            if (t === Item.SLOW) continue;
+            const p = this.parseKey(k);
+            let d = Math.abs(p.x - x) + Math.abs(p.y - y);
+            if (t === Item.BIG) d -= 4;
+            if (d < best) best = d;
+          }
+          return best < 999 ? best : 0;
+        },
+
+        packState() {
+          return {
+            t: this.timeLeft,
+            st: this.state,
+            cd: this.countdown,
+            w: Array.from(this.walls),
+            i: Array.from(this.items.entries()),
+            s: this.snakes.map(s => ({
+              a: s.alive,
+              b: s.body,
+              sc: s.score,
+              m: s.mult,
+              r: s.respawnT
+            }))
+          };
+        },
+
+        applyNetState(st) {
+          this.timeLeft = st.t;
+          this.state = st.st;
+          this.countdown = st.cd;
+          this.walls = new Set(st.w);
+          this.items = new Map(st.i);
+          this.snakes = st.s.map(e => ({
+            alive: e.a,
+            body: e.b,
+            score: e.sc,
+            mult: e.m,
+            respawnT: e.r
+          }));
+        },
+
+        teamScore(t) {
+          if (this.snakes.length < 4) return 0;
+          return (this.snakes[t * 2]?.score || 0) + (this.snakes[t * 2 + 1]?.score || 0);
+        },
+
+        cellCenter(c) {
+          return {
+            x: ORIGIN.x + c.x * CELL + CELL * 0.5,
+            y: ORIGIN.y + c.y * CELL + CELL * 0.5
+          };
+        },
+
+        draw(ctx) {
+          ctx.fillStyle = COLORS.BG;
+          ctx.fillRect(0, 0, SCREEN.W, SCREEN.H);
+
+          const arenaW = COLS * CELL;
+          const arenaH = ROWS * CELL;
+          ctx.fillStyle = COLORS.ARENA;
+          ctx.fillRect(ORIGIN.x, ORIGIN.y, arenaW, arenaH);
+
+          ctx.strokeStyle = COLORS.GRID;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 1; x < COLS; x++) {
+            const px = ORIGIN.x + x * CELL;
+            ctx.moveTo(px, ORIGIN.y);
+            ctx.lineTo(px, ORIGIN.y + arenaH);
+          }
+          for (let y = 1; y < ROWS; y++) {
+            const py = ORIGIN.y + y * CELL;
+            ctx.moveTo(ORIGIN.x, py);
+            ctx.lineTo(ORIGIN.x + arenaW, py);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = COLORS.BORDER;
+          ctx.lineWidth = 4;
+          ctx.strokeRect(ORIGIN.x, ORIGIN.y, arenaW, arenaH);
+
+          for (const k of this.walls) {
+            const c = this.parseKey(k);
+            const rx = ORIGIN.x + c.x * CELL + 1;
+            const ry = ORIGIN.y + c.y * CELL + 1;
+            const rw = CELL - 2;
+            ctx.fillStyle = '#b85c43';
+            ctx.fillRect(rx, ry, rw, rw);
+            ctx.strokeStyle = '#6e3020';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(rx, ry, rw, rw);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry + rw / 2);
+            ctx.lineTo(rx + rw, ry + rw / 2);
+            ctx.moveTo(rx + rw / 2, ry);
+            ctx.lineTo(rx + rw / 2, ry + rw / 2);
+            ctx.stroke();
+          }
+
+          for (const [k, t] of this.items.entries()) {
+            const c = this.parseKey(k);
+            const center = this.cellCenter(c);
+            this.drawItem(ctx, center, t);
+          }
+
+          if (Session.slots.length === 4) {
+            for (let i = 0; i < this.snakes.length; i++) {
+              if (this.snakes[i]?.alive) this.drawSnake(ctx, i);
+            }
+            this.drawHUD(ctx);
+          }
+
+          if (this.countdown > 0 && this.state === State.PLAYING) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+            ctx.fillRect(0, 0, SCREEN.W, SCREEN.H);
+            this.drawText(ctx, '¡Prepárate!', 640, 235, 44, '#ffd933', 'center');
+            this.drawText(ctx, String(Math.ceil(this.countdown)), 640, 390, 150, '#ffffff', 'center');
+            this.drawText(ctx, 'Tu serpiente está marcada con un círculo. Muévela con flechas / WASD o deslizando el dedo', 640, 465, 22, '#ffffff', 'center');
+            this.drawText(ctx, 'Si mueres pierdes los puntos que llevabas', 640, 502, 22, '#ffd933', 'center');
+            this.drawLegend(ctx, 575);
+          } else if (this.state === State.ENDED) {
+            this.drawEndScreen(ctx);
+          }
+        },
+
+        drawItem(ctx, center, t) {
+          if (t === Item.FOOD) {
+            ctx.fillStyle = '#e62e2e';
+            ctx.beginPath();
+            ctx.arc(center.x, center.y + 1, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#40bf55';
+            ctx.beginPath();
+            ctx.ellipse(center.x + 2, center.y - 7, 4, 2.2, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (t === Item.BIG) {
+            ctx.fillStyle = '#2d9e44';
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ff4d6d';
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#14141a';
+            ctx.fillRect(center.x - 2, center.y - 2, 1.5, 1.5);
+            ctx.fillRect(center.x + 2, center.y + 1, 1.5, 1.5);
+          } else if (t === Item.SLOW) {
+            ctx.fillStyle = '#e02838';
+            ctx.beginPath();
+            ctx.roundRect(center.x - 9, center.y - 9, 18, 18, 5);
+            ctx.fill();
+            this.drawText(ctx, '-', center.x, center.y + 6, 18, '#ffffff', 'center');
+          } else if (t === Item.FAST) {
+            ctx.fillStyle = '#2db356';
+            ctx.beginPath();
+            ctx.roundRect(center.x - 9, center.y - 9, 18, 18, 5);
+            ctx.fill();
+            this.drawText(ctx, '+', center.x, center.y + 6, 18, '#ffffff', 'center');
+          }
+        },
+
+        drawSnake(ctx, i) {
+          const body = this.snakes[i].body;
+          const n = body.length;
+          if (n === 0) return;
+
+          const baseHex = PALETTE[Session.slots[i].color]?.hex || '#888888';
+          const light = lighten(baseHex, 0.42);
+          const dark = darken(baseHex, 0.42);
+          const outline = rgbToCss(darken(baseHex, 0.65));
+          const r = CELL * 0.5 - 1.5;
+
+          const cols = Array.from({ length: n }, (_, j) => lerpColor(light, dark, j / Math.max(n - 1, 1)));
+
+          ctx.strokeStyle = outline;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = (r + 2) * 2;
+          ctx.beginPath();
+          for (let j = n - 1; j >= 0; j--) {
+            const p = this.cellCenter(body[j]);
+            if (j === n - 1) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+
+          for (let j = n - 1; j >= 0; j--) {
+            const rr = j === 0 ? r + 1.2 : r;
+            const p = this.cellCenter(body[j]);
+            if (j < n - 1) {
+              const p2 = this.cellCenter(body[j + 1]);
+              ctx.strokeStyle = rgbToCss(lerpColor(cols[j], cols[j + 1], 0.5));
+              ctx.lineWidth = r * 2;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+            ctx.fillStyle = rgbToCss(cols[j]);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const hc = this.cellCenter(body[0]);
+          if ((i >> 1) === 0) {
+            ctx.fillStyle = COLORS.DARK;
+            ctx.fillRect(hc.x - 4.5, hc.y - 4.5, 9, 9);
+          } else {
+            ctx.strokeStyle = COLORS.DARK;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(hc.x - 4.5, hc.y - 4.5, 9, 9);
+          }
+
+          this.drawTextOutlined(ctx, Session.slots[i].name, hc.x, hc.y - 16, 13, '#ffffff', COLORS.NAVY, 'center');
+
+          if (i === Session.mySlot && (this.countdown > 0 || (GAME_TIME - this.timeLeft) < 4.0)) {
+            ctx.strokeStyle = COLORS.NAVY;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(hc.x, hc.y, r + 6, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        },
+
+        drawHUD(ctx) {
+          this.drawTeamIcon(ctx, 40, 14, 0);
+          this.drawText(ctx, `EQUIPO 1: ${this.teamScore(0)}`, 72, 35, 26, COLORS.NAVY, 'left');
+
+          this.drawTeamIcon(ctx, 1216, 14, 1);
+          this.drawText(ctx, `EQUIPO 2: ${this.teamScore(1)}`, 1208, 35, 26, COLORS.NAVY, 'right');
+
+          const secs = Math.ceil(this.timeLeft);
+          const timeStr = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+          this.drawText(ctx, timeStr, 640, 35, 32, COLORS.NAVY, 'center');
+
+          const elapsed = GAME_TIME - this.timeLeft;
+          let phase = 'Fase 1: puntos +1';
+          if (elapsed >= PHASE3_AT) phase = 'Fase 3: muros y velocidad';
+          else if (elapsed >= PHASE2_AT) phase = 'Fase 2: sandías +2 (1/5)';
+          this.drawText(ctx, phase, 640, 60, 14, '#405480', 'center');
+
+          const xs = [40, 290, 740, 990];
+          for (let i = 0; i < this.snakes.length; i++) {
+            const s = this.snakes[i];
+            const slot = Session.slots[i];
+            let txt = `${slot.name}: ${s.score}`;
+            if (i === Session.mySlot) txt += ' (tú)';
+            if (!s.alive) txt += ` (${Math.ceil(s.respawnT)}s)`;
+            else if (s.mult > 1.0) txt += ' [+]';
+            else if (s.mult < 1.0) txt += ' [-]';
+
+            this.drawAvatar(ctx, xs[i] + 16, 54, i, 12, !s.alive);
+            const hex = PALETTE[slot.color]?.hex || '#ffffff';
+            this.drawTextOutlined(ctx, txt, xs[i] + 38, 60, 15, hex, COLORS.NAVY, 'left');
+          }
+        },
+
+        drawTeamIcon(ctx, x, y, team) {
+          ctx.fillStyle = '#f7faff';
+          ctx.fillRect(x, y, 24, 24);
+          ctx.strokeStyle = COLORS.NAVY;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, 24, 24);
+          if (team === 0) {
+            ctx.fillStyle = COLORS.DARK;
+            ctx.fillRect(x + 7, y + 7, 10, 10);
+          } else {
+            ctx.strokeStyle = COLORS.DARK;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 7, y + 7, 10, 10);
+          }
+        },
+
+        drawAvatar(ctx, cx, cy, slotIdx, r, dim = false) {
+          const hex = PALETTE[Session.slots[slotIdx].color]?.hex || '#888888';
+          ctx.fillStyle = COLORS.NAVY;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = hex;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          const avCanvas = getAvatarCanvas(Session.slots[slotIdx].avatar, 64);
+          ctx.save();
+          if (dim) ctx.globalAlpha = 0.45;
+          ctx.drawImage(avCanvas, cx - r, cy - r, r * 2, r * 2);
+          ctx.restore();
+        },
+
+        drawLegend(ctx, y) {
+          const items = [
+            { type: Item.FOOD, label: '+1 punto', w: 155 },
+            { type: Item.BIG, label: '+2 puntos', w: 165 },
+            { type: 'WALL', label: 'Muro: te elimina', w: 230 },
+            { type: Item.SLOW, label: 'Velocidad -1/4', w: 215 },
+            { type: Item.FAST, label: 'Velocidad +1/4', w: 215 }
+          ];
+          const totalW = items.reduce((acc, it) => acc + it.w, 0);
+          let x = 640 - totalW / 2;
+          for (const it of items) {
+            if (it.type === 'WALL') {
+              ctx.fillStyle = '#b85c43';
+              ctx.fillRect(x, y - 16, 22, 22);
+              ctx.strokeStyle = '#6e3020';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(x, y - 16, 22, 22);
+            } else {
+              this.drawItem(ctx, { x: x + 11, y: y - 5 }, it.type);
+            }
+            this.drawText(ctx, it.label, x + 32, y + 2, 18, '#ffffff', 'left');
+            x += it.w;
+          }
+        },
+
+        drawEndScreen(ctx) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+          ctx.fillRect(0, 0, SCREEN.W, SCREEN.H);
+
+          const a = this.teamScore(0);
+          const b = this.teamScore(1);
+          const myTeam = Session.mySlot >> 1;
+          let title = 'EMPATE';
+          let col = '#ffffff';
+          if (a !== b) {
+            const win = a > b ? 0 : 1;
+            if (win === myTeam) {
+              title = '¡VICTORIA!';
+              col = '#66f280';
+            } else {
+              title = 'DERROTA';
+              col = '#ff7373';
+            }
+          }
+
+          this.drawText(ctx, 'FIN DE LA PARTIDA', 640, 150, 34, '#ffffff', 'center');
+          this.drawText(ctx, title, 640, 235, 72, col, 'center');
+          this.drawText(ctx, `EQUIPO 1   ${a}  -  ${b}   EQUIPO 2`, 640, 305, 34, '#ffffff', 'center');
+
+          for (let i = 0; i < this.snakes.length; i++) {
+            const slot = Session.slots[i];
+            const line = `Equipo ${(i >> 1) + 1}  -  ${slot.name}: ${this.snakes[i].score}`;
+            const y = 385 + i * 46;
+            const hex = PALETTE[slot.color]?.hex || '#ffffff';
+            this.drawAvatar(ctx, 450, y - 8, i, 16, false);
+            this.drawText(ctx, line, 655, y, 23, hex, 'center');
+          }
+        },
+
+        drawText(ctx, text, x, y, size, color, align = 'left') {
+          ctx.font = `800 ${size}px "Nunito", sans-serif`;
+          ctx.textAlign = align;
+          ctx.fillStyle = color;
+          ctx.fillText(text, x, y);
+        },
+
+        drawTextOutlined(ctx, text, x, y, size, color, outlineColor, align = 'left') {
+          ctx.font = `800 ${size}px "Nunito", sans-serif`;
+          ctx.textAlign = align;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = outlineColor;
+          ctx.strokeText(text, x, y);
+          ctx.fillStyle = color;
+          ctx.fillText(text, x, y);
+        }
+      };
+
+      // =========================================================================
+      // 7. DESCARGA / INSTALACIÓN EN PC Y GENERADOR DE CARPETA ZIP
+      // =========================================================================
+      function getStandaloneHtmlContent() {
+        const clone = document.documentElement.cloneNode(true);
+        const uiLayer = clone.querySelector('#ui-layer');
+        if (uiLayer) uiLayer.innerHTML = '';
+        return '<!DOCTYPE html>\n' + clone.outerHTML;
+      }
+
+      function getNodeServerContent() {
+        return `// Servidor Localhost / LAN opcional para Multi-Snake (2 vs 2)
+// Uso: ejecuta "node server.js" en esta carpeta y abre http://localhost:8080
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const PORT = 8080;
+const rooms = new Map();
+
+function getLocalIPs() {
+  const ips = [];
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name]) {
+      if (net.family === 'IPv4' && !net.internal) ips.push(net.address);
+    }
+  }
+  return ips;
+}
+
+const server = http.createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+
+  const url = new URL(req.url, 'http://localhost');
+
+  if (url.pathname === '/api/ping') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, mode: 'localhost' }));
+    return;
+  }
+
+  if (url.pathname === '/api/sync' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', () => {
+      try {
+        const data = JSON.parse(body);
+        const code = String(data.code || '').toUpperCase();
+        const clientId = String(data.clientId || '');
+        const isHost = Boolean(data.isHost);
+        const outbox = Array.isArray(data.outbox) ? data.outbox : [];
+
+        if (!rooms.has(code)) {
+          if (!isHost) {
+            res.writeHead(404, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Sala no encontrada' }));
+            return;
+          }
+          rooms.set(code, { hostId: clientId, queues: new Map(), updated: Date.now() });
+        }
+
+        const room = rooms.get(code);
+        room.updated = Date.now();
+        if (isHost) room.hostId = clientId;
+        if (!room.queues.has(clientId)) room.queues.set(clientId, []);
+
+        for (const msg of outbox) {
+          if (msg.to === 'HOST') {
+            if (!room.queues.has(room.hostId)) room.queues.set(room.hostId, []);
+            room.queues.get(room.hostId).push({ from: clientId, payload: msg.payload });
+          } else if (msg.to === '*') {
+            for (const [peerId, q] of room.queues.entries()) {
+              if (peerId !== clientId) q.push({ from: clientId, payload: msg.payload });
+            }
+          } else if (room.queues.has(msg.to)) {
+            room.queues.get(msg.to).push({ from: clientId, payload: msg.payload });
+          }
+        }
+
+        const inbox = room.queues.get(clientId) || [];
+        room.queues.set(clientId, []);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ inbox }));
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'JSON inválido' }));
+      }
+    });
+    return;
+  }
+
+  let filePath = path.join(__dirname, url.pathname === '/' ? 'index.html' : url.pathname);
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    filePath = path.join(__dirname, 'index.html');
+  }
+  const ext = path.extname(filePath).toLowerCase();
+  const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css' }[ext] || 'application/octet-stream';
+  fs.readFile(filePath, (err, content) => {
+    if (err) { res.writeHead(500); res.end('Error interno'); return; }
+    res.writeHead(200, { 'Content-Type': mime });
+    res.end(content);
+  });
+});
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms.entries()) {
+    if (now - room.updated > 60000) rooms.delete(code);
+  }
+}, 15000);
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log('====================================================');
+  console.log('  MULTI-SNAKE (2 vs 2) - SERVIDOR LOCALHOST / WIFI  ');
+  console.log('====================================================');
+  console.log('  En este PC:       http://localhost:' + PORT);
+  for (const ip of getLocalIPs()) {
+    console.log('  En tu red WiFi:   http://' + ip + ':' + PORT);
+  }
+  console.log('====================================================');
+});
+`;
+      }
+
+      function buildZipBlob(files) {
+        const crcTable = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          crcTable[i] = c;
+        }
+        function crc32(bytes) {
+          let crc = 0xFFFFFFFF;
+          for (let i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+          return (crc ^ 0xFFFFFFFF) >>> 0;
+        }
+        const encoder = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const file of files) {
+          const nameBytes = encoder.encode(file.name);
+          const dataBytes = encoder.encode(file.content);
+          const crc = crc32(dataBytes);
+
+          const localHeader = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(localHeader.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          localHeader.set(nameBytes, 30);
+
+          const centralHeader = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(centralHeader.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          centralHeader.set(nameBytes, 46);
+
+          localParts.push(localHeader, dataBytes);
+          centralParts.push(centralHeader);
+          offset += localHeader.length + dataBytes.length;
+        }
+
+        const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+      }
+
+      function buildProjectZipBlob() {
+        const batLauncher = [
+          '@echo off',
+          'title Multi-Snake (2 vs 2)',
+          'cd /d "%~dp0"',
+          'echo Abriendo Multi-Snake en tu navegador...',
+          'start "" "index.html"',
+          'exit'
+        ].join('\r\n');
+
+        const lanBatLauncher = [
+          '@echo off',
+          'title Multi-Snake - Servidor Localhost / WiFi',
+          'cd /d "%~dp0"',
+          'where node >nul 2>nul',
+          'if %errorlevel% neq 0 (',
+          '  echo Node.js no esta instalado. Abriendo index.html directamente...',
+          '  start "" "index.html"',
+          '  exit /b',
+          ')',
+          'start "" http://localhost:8080',
+          'node server.js'
+        ].join('\r\n');
+
+        const shLauncher = [
+          '#!/bin/bash',
+          'cd "$(dirname "$0")"',
+          'if command -v open >/dev/null 2>&1; then open "index.html"; elif command -v xdg-open >/dev/null 2>&1; then xdg-open "index.html"; fi'
+        ].join('\n');
+
+        const readme = [
+          '====================================================',
+          '  MULTI-SNAKE (2 vs 2) - CARPETA DEL JUEGO',
+          '====================================================',
+          '',
+          '1. COMO JUGAR ONLINE (CADA JUGADOR EN SU CASA POR INTERNET):',
+          '   - Pasa la carpeta "Multi-Snake" (o el archivo index.html) a tus amigos.',
+          '   - Cada jugador hace doble clic en "Jugar_Multi-Snake.bat" (o abre "index.html").',
+          '   - Uno pulsa "Jugar Online -> Crear Sala Online" y comparte el codigo de 5 letras.',
+          '   - Los demas introducen ese codigo en "Unirse" y entran al instante desde su casa.',
+          '',
+          '2. COMO JUGAR EN RED LOCAL / LOCALHOST (OPCIONAL CON NODE.JS):',
+          '   - Ejecuta "Servidor_Localhost_WiFi.bat" para levantar el servidor en http://localhost:8080.',
+          ''
+        ].join('\r\n');
+
+        return buildZipBlob([
+          { name: 'Multi-Snake/index.html', content: getStandaloneHtmlContent() },
+          { name: 'Multi-Snake/Jugar_Multi-Snake.bat', content: batLauncher },
+          { name: 'Multi-Snake/Jugar_Multi-Snake.command', content: shLauncher },
+          { name: 'Multi-Snake/Servidor_Localhost_WiFi.bat', content: lanBatLauncher },
+          { name: 'Multi-Snake/server.js', content: getNodeServerContent() },
+          { name: 'Multi-Snake/LEEME.txt', content: readme }
+        ]);
+      }
+
+      function saveBlobFile(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+
+      function showInstallModal() {
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-[#050d20]/70 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-auto z-50';
+        modal.innerHTML = `
+          <div class="card-panel w-full max-w-xl p-6 sm:p-8 text-white space-y-4">
+            <h2 class="text-2xl sm:text-3xl font-black text-center">📦 Instalar en PC y Jugar Online</h2>
+            <p class="text-slate-200 text-sm text-center">
+              Descarga la carpeta <strong>Multi-Snake.zip</strong> o el ejecutable <strong>Multi-Snake-PC.html</strong>. Pásaselo a tus amigos para que cada uno juegue desde su casa por Internet.
+            </p>
+            <div class="bg-white/10 rounded-2xl p-4 space-y-1.5 text-xs sm:text-sm text-slate-100">
+              <div class="font-bold text-amber-300">Contenido de <code>Multi-Snake.zip</code>:</div>
+              <ul class="list-disc list-inside space-y-1 text-slate-200">
+                <li><strong>Jugar_Multi-Snake.bat</strong> (Windows) / <strong>.command</strong> (Mac/Linux): abre el juego directamente.</li>
+                <li><strong>index.html</strong>: el juego completo con multijugador por Internet (código de 5 letras).</li>
+                <li><strong>server.js</strong> + <strong>Servidor_Localhost_WiFi.bat</strong>: servidor opcional para WiFi local.</li>
+              </ul>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button id="btn-dl-zip" class="btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white py-3.5 px-4 text-base sm:col-span-2">
+                📦 DESCARGAR CARPETA COMPLETA (Multi-Snake.zip)
+              </button>
+              <button id="btn-dl-html" class="btn-pill bg-blue-600 hover:bg-blue-500 border-blue-800 text-white py-3 px-4 text-sm">
+                📄 Descargar Multi-Snake-PC.html
+              </button>
+              <button id="btn-dl-srv" class="btn-pill bg-amber-500 hover:bg-amber-400 border-amber-700 text-white py-3 px-4 text-sm">
+                ⚙️ Descargar server.js
+              </button>
+            </div>
+            <p id="dl-feedback" class="text-center text-emerald-300 text-xs sm:text-sm font-bold min-h-[20px]"></p>
+            <button id="btn-close-install" class="btn-pill bg-slate-600 hover:bg-slate-500 border-slate-800 text-white w-full py-3 text-base">
+              CERRAR
+            </button>
+          </div>
+        `;
+        uiLayer.appendChild(modal);
+
+        const fb = modal.querySelector('#dl-feedback');
+        modal.querySelector('#btn-dl-zip').onclick = () => {
+          saveBlobFile(buildProjectZipBlob(), 'Multi-Snake.zip');
+          fb.textContent = '✓ Descargando Multi-Snake.zip... Si estás en la vista previa del chat, usa el botón de descarga de la barra superior del editor.';
+        };
+        modal.querySelector('#btn-dl-html').onclick = () => {
+          saveBlobFile(new Blob([getStandaloneHtmlContent()], { type: 'text/html;charset=utf-8' }), 'Multi-Snake-PC.html');
+          fb.textContent = '✓ Descargando Multi-Snake-PC.html...';
+        };
+        modal.querySelector('#btn-dl-srv').onclick = () => {
+          saveBlobFile(new Blob([getNodeServerContent()], { type: 'application/javascript;charset=utf-8' }), 'server.js');
+          fb.textContent = '✓ Descargando server.js...';
+        };
+        modal.querySelector('#btn-close-install').onclick = () => modal.remove();
+      }
+
+      // =========================================================================
+      // 8. PANTALLAS DE INTERFAZ DE USUARIO (UI)
+      // =========================================================================
+      const uiLayer = document.getElementById('ui-layer');
+      const touchDpad = document.getElementById('touch-dpad');
+      let screenNotice = '';
+
+      function clearUI() {
+        uiLayer.innerHTML = '';
+        touchDpad.classList.remove('active');
+      }
+
+      function renderColorGrid(selectedIdx, takenIndices, onPick) {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-4 gap-3';
+        PALETTE.forEach((p, idx) => {
+          const isTaken = takenIndices.includes(idx);
+          const isSel = idx === selectedIdx;
+          const btn = document.createElement('button');
+          btn.disabled = isTaken;
+          btn.style.backgroundColor = isTaken ? '#394150' : p.hex;
+          btn.className = `py-3 px-2 rounded-2xl font-extrabold text-sm sm:text-base transition transform ${
+            isSel ? 'ring-4 ring-white scale-105 shadow-lg' : 'opacity-95 hover:scale-102'
+          } ${isTaken ? 'text-white/50 cursor-not-allowed' : 'text-slate-900 cursor-pointer'}`;
+          btn.textContent = isTaken ? 'Ocupado' : p.name;
+          btn.onclick = () => onPick(idx);
+          grid.appendChild(btn);
+        });
+        return grid;
+      }
+
+      function showLoginScreen() {
+        GameEngine.stop();
+        OnlineNet.leave();
+        clearUI();
+
+        const box = document.createElement('div');
+        box.className = 'flex flex-col items-center gap-4 px-4 text-center max-w-xl w-full';
+        box.innerHTML = `
+          <h1 class="title-stroke text-6xl sm:text-8xl font-black tracking-tight leading-none">Multi-Snake</h1>
+          <div class="bg-[#1a294d]/85 text-white px-7 py-2 rounded-full text-xl sm:text-2xl font-extrabold shadow-lg">
+            Snake &nbsp;2 vs 2
+          </div>
+          <div class="h-2"></div>
+          ${screenNotice ? `<div class="bg-rose-600/95 text-white px-5 py-2.5 rounded-full text-sm sm:text-base font-bold shadow">${screenNotice}</div>` : ''}
+          ${Session.lastAccount && Session.lastAccount.name ? `
+            <button id="btn-continue" class="btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white w-full max-w-md py-4 px-6 text-lg sm:text-xl">
+              CONTINUAR COMO ${Session.lastAccount.name.toUpperCase()}
+            </button>
+          ` : ''}
+          <button id="btn-guest" class="btn-pill bg-blue-600 hover:bg-blue-500 border-blue-800 text-white w-full max-w-md py-4 px-6 text-xl sm:text-2xl">
+            ENTRAR A JUGAR
+          </button>
+          <button id="btn-install-login" class="btn-pill bg-amber-500 hover:bg-amber-400 border-amber-700 text-white w-full max-w-md py-3 px-6 text-base sm:text-lg">
+            📦 DESCARGAR CARPETA / INSTALAR EN PC
+          </button>
+        `;
+        uiLayer.appendChild(box);
+        screenNotice = '';
+
+        const contBtn = box.querySelector('#btn-continue');
+        if (contBtn) {
+          contBtn.onclick = () => {
+            Session.continueLast();
+            showMainMenu();
+          };
+        }
+        box.querySelector('#btn-guest').onclick = () => {
+          const hadName = Boolean(Session.playerName);
+          Session.loginGuest();
+          showMainMenu();
+          if (!hadName) showProfileModal(true);
+        };
+        box.querySelector('#btn-install-login').onclick = () => showInstallModal();
+      }
+
+      function showMainMenu() {
+        GameEngine.stop();
+        OnlineNet.leave();
+        clearUI();
+
+        const container = document.createElement('div');
+        container.className = 'relative w-full h-full flex flex-col items-center justify-center px-4';
+
+        const chip = document.createElement('button');
+        chip.className = 'btn-pill bg-white/95 hover:bg-blue-50 border-slate-300 text-[#1a294d] absolute top-5 right-5 flex items-center gap-3 py-2 pl-3 pr-6 shadow-xl';
+        const avImg = document.createElement('img');
+        avImg.src = getAvatarCanvas(Session.avatar, 96).toDataURL();
+        avImg.className = 'w-12 h-12 rounded-full border-2 border-[#1a294d]';
+        chip.appendChild(avImg);
+        const chipText = document.createElement('div');
+        chipText.className = 'text-left leading-tight';
+        chipText.innerHTML = `
+          <div class="font-black text-lg">${Session.playerName || 'Jugador'}</div>
+          <div class="text-xs font-bold text-slate-500">Editar perfil</div>
+        `;
+        chip.appendChild(chipText);
+        chip.onclick = () => showProfileModal(false);
+        container.appendChild(chip);
+
+        const ver = document.createElement('div');
+        ver.className = 'absolute bottom-3 left-4 text-[#1a294d] font-extrabold text-sm';
+        ver.textContent = 'v2.1 · Multi-Snake Online & PC';
+        container.appendChild(ver);
+
+        const center = document.createElement('div');
+        center.className = 'flex flex-col items-center gap-3.5 text-center w-full max-w-md';
+        center.innerHTML = `
+          <h1 class="title-stroke text-6xl sm:text-8xl font-black tracking-tight leading-none">Multi-Snake</h1>
+          <div class="bg-[#1a294d]/85 text-white px-7 py-2 rounded-full text-xl sm:text-2xl font-extrabold shadow-lg mb-2">
+            Snake &nbsp;2 vs 2
+          </div>
+          ${screenNotice ? `<div class="bg-rose-600/95 text-white px-5 py-2 rounded-full text-sm font-bold shadow">${screenNotice}</div>` : ''}
+          <button id="btn-online" class="btn-pill bg-blue-600 hover:bg-blue-500 border-blue-800 text-white w-full py-4 px-6 text-xl sm:text-2xl">
+            🌍 JUGAR ONLINE (2 vs 2)
+          </button>
+          <button id="btn-offline" class="btn-pill bg-orange-500 hover:bg-orange-400 border-orange-700 text-white w-full py-4 px-6 text-xl sm:text-2xl">
+            🤖 JUGAR OFFLINE (vs IA)
+          </button>
+          <button id="btn-local2p" class="btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white w-full py-3.5 px-6 text-lg sm:text-xl">
+            🎮 2 JUGADORES (Mismo Teclado)
+          </button>
+          <button id="btn-install" class="btn-pill bg-slate-700 hover:bg-slate-600 border-slate-900 text-white w-full py-3 px-6 text-base sm:text-lg">
+            📦 DESCARGAR CARPETA / INSTALAR EN PC
+          </button>
+        `;
+        container.appendChild(center);
+        uiLayer.appendChild(container);
+        screenNotice = '';
+
+        center.querySelector('#btn-online').onclick = () => showOnlineMenu();
+        center.querySelector('#btn-offline').onclick = () => showOfflineSetup();
+        center.querySelector('#btn-local2p').onclick = () => showLocal2PSetup();
+        center.querySelector('#btn-install').onclick = () => showInstallModal();
+      }
+
+      function showProfileModal(forced) {
+        let tmpAvatar = Session.avatar % AVATAR_NAMES.length;
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-[#050d20]/65 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-auto z-50';
+        modal.innerHTML = `
+          <div class="card-panel w-full max-w-4xl p-6 sm:p-8 text-white space-y-5 max-h-[94vh] overflow-y-auto">
+            <h2 class="text-2xl sm:text-4xl font-black text-center">
+              ${forced ? '¡BIENVENIDO A MULTI-SNAKE!' : 'TU PERFIL'}
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-4 flex flex-col items-center gap-3">
+                <img id="prof-preview" src="${getAvatarCanvas(tmpAvatar, 220).toDataURL()}" class="w-28 h-28 rounded-full border-4 border-amber-300 shadow-xl" />
+                <div id="prof-av-name" class="text-amber-300 font-black text-lg">${AVATAR_NAMES[tmpAvatar]}</div>
+                <label class="text-slate-300 font-bold text-base">Tu nombre</label>
+                <input id="prof-name" type="text" maxlength="14" value="${Session.playerName}" placeholder="Escribe tu nombre" class="pill-input w-full py-3 px-5 text-center text-xl" />
+                <div id="prof-err" class="text-rose-400 font-bold text-sm h-5"></div>
+              </div>
+              <div class="md:col-span-8 flex flex-col items-center gap-3">
+                <label class="text-slate-300 font-bold text-base">Elige tu mascota (${AVATAR_NAMES.length} disponibles)</label>
+                <div id="prof-avatars" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5"></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button id="prof-save" class="btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white py-3 px-8 text-lg">GUARDAR</button>
+              ${!forced ? `<button id="prof-cancel" class="btn-pill bg-slate-500 hover:bg-slate-400 border-slate-700 text-white py-3 px-7 text-lg">CANCELAR</button>` : ''}
+              <button id="prof-logout" class="btn-pill bg-rose-500 hover:bg-rose-400 border-rose-700 text-white py-3 px-7 text-lg">SALIR</button>
+            </div>
+          </div>
+        `;
+        uiLayer.appendChild(modal);
+
+        const avGrid = modal.querySelector('#prof-avatars');
+        const preview = modal.querySelector('#prof-preview');
+        const avNameLabel = modal.querySelector('#prof-av-name');
+        const avButtons = [];
+
+        for (let i = 0; i < AVATAR_NAMES.length; i++) {
+          const b = document.createElement('button');
+          b.title = AVATAR_NAMES[i];
+          b.className = 'flex flex-col items-center gap-1 p-2 rounded-2xl transition transform hover:scale-105 cursor-pointer';
+          const img = document.createElement('img');
+          img.src = getAvatarCanvas(i, 128).toDataURL();
+          img.className = 'w-14 h-14 rounded-full shadow';
+          const lbl = document.createElement('span');
+          lbl.className = 'text-[11px] font-extrabold text-slate-100 leading-none';
+          lbl.textContent = AVATAR_NAMES[i];
+          b.appendChild(img);
+          b.appendChild(lbl);
+          b.onclick = () => {
+            tmpAvatar = i;
+            preview.src = getAvatarCanvas(tmpAvatar, 220).toDataURL();
+            avNameLabel.textContent = AVATAR_NAMES[tmpAvatar];
+            refreshSelection();
+          };
+          avGrid.appendChild(b);
+          avButtons.push(b);
+        }
+
+        function refreshSelection() {
+          avButtons.forEach((b, idx) => {
+            b.style.backgroundColor = idx === tmpAvatar ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.08)';
+            b.style.outline = idx === tmpAvatar ? '3px solid #ffd933' : 'none';
+          });
+        }
+        refreshSelection();
+
+        const nameInput = modal.querySelector('#prof-name');
+        const errDiv = modal.querySelector('#prof-err');
+        const saveAction = () => {
+          const val = nameInput.value.trim();
+          if (!val) {
+            errDiv.textContent = 'Escribe un nombre para entrar';
+            return;
+          }
+          Session.playerName = val;
+          Session.avatar = tmpAvatar;
+          Session.saveProfile();
+          modal.remove();
+          showMainMenu();
+        };
+
+        modal.querySelector('#prof-save').onclick = saveAction;
+        nameInput.onkeydown = (e) => { if (e.key === 'Enter') saveAction(); };
+        const cancelBtn = modal.querySelector('#prof-cancel');
+        if (cancelBtn) cancelBtn.onclick = () => modal.remove();
+        modal.querySelector('#prof-logout').onclick = () => {
+          modal.remove();
+          Session.logout();
+          showLoginScreen();
+        };
+      }
+
+      function showOfflineSetup() {
+        clearUI();
+        const card = document.createElement('div');
+        card.className = 'card-panel p-7 sm:p-9 text-white text-center max-w-xl w-full mx-4 space-y-5';
+        card.innerHTML = `
+          <h2 class="text-3xl sm:text-5xl font-black">JUGAR OFFLINE</h2>
+          <p class="text-slate-300 text-lg font-bold">Tu equipo: tú + 1 IA &nbsp;&nbsp;contra&nbsp;&nbsp; 2 IA</p>
+          <div class="text-xl font-extrabold">Elige tu color</div>
+          <div id="off-colors"></div>
+          <p class="text-slate-400 text-sm">Las IA usarán colores distintos al tuyo y entre ellas</p>
+          <div class="flex flex-col items-center gap-3 pt-2">
+            <button id="off-play" class="btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white w-full max-w-sm py-4 text-2xl">¡JUGAR!</button>
+            <button id="off-back" class="btn-pill bg-slate-500 hover:bg-slate-400 border-slate-700 text-white w-full max-w-sm py-3 text-lg">VOLVER</button>
+          </div>
+        `;
+        uiLayer.appendChild(card);
+
+        card.querySelector('#off-colors').appendChild(
+          renderColorGrid(Session.myColor, [], (idx) => {
+            Session.myColor = idx;
+            Session.saveProfile();
+            showOfflineSetup();
+          })
+        );
+        card.querySelector('#off-play').onclick = () => {
+          Session.setupOffline();
+          launchMatch();
+        };
+        card.querySelector('#off-back').onclick = () => showMainMenu();
+      }
+
+      function showLocal2PSetup() {
+        let coopMode = false;
+        const render = () => {
+          clearUI();
+          const card = document.createElement('div');
+          card.className = 'card-panel p-7 sm:p-9 text-white text-center max-w-xl w-full mx-4 space-y-5';
+          card.innerHTML = `
+            <h2 class="text-3xl sm:text-4xl font-black">2 JUGADORES LOCAL</h2>
+            <p class="text-slate-200 text-base font-bold">
+              Jugador 1: <span class="text-amber-300">Flechas</span> &nbsp;|&nbsp; Jugador 2: <span class="text-emerald-300">W A S D</span>
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+              <button id="mode-vs" class="py-3 px-4 rounded-2xl font-extrabold text-base cursor-pointer ${!coopMode ? 'bg-blue-600 ring-4 ring-white' : 'bg-white/10 text-slate-300'}">
+                ⚔️ Rivales (J1+IA vs J2+IA)
+              </button>
+              <button id="mode-coop" class="py-3 px-4 rounded-2xl font-extrabold text-base cursor-pointer ${coopMode ? 'bg-emerald-600 ring-4 ring-white' : 'bg-white/10 text-slate-300'}">
+                🤝 Equipo (J1+J2 vs 2 IA)
+              </button>
+            </div>
+            <div class="text-lg font-extrabold">Color del Jugador 1</div>
+            <div id="l2p-colors"></div>
+            <div class="flex flex-col items-center gap-3 pt-2">
+              <button id="l2p-play" class="btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white w-full max-w-sm py-4 text-2xl">¡JUGAR!</button>
+              <button id="l2p-back" class="btn-pill bg-slate-500 hover:bg-slate-400 border-slate-700 text-white w-full max-w-sm py-3 text-lg">VOLVER</button>
+            </div>
+          `;
+          uiLayer.appendChild(card);
+          card.querySelector('#mode-vs').onclick = () => { coopMode = false; render(); };
+          card.querySelector('#mode-coop').onclick = () => { coopMode = true; render(); };
+          card.querySelector('#l2p-colors').appendChild(
+            renderColorGrid(Session.myColor, [], (idx) => {
+              Session.myColor = idx;
+              Session.saveProfile();
+              render();
+            })
+          );
+          card.querySelector('#l2p-play').onclick = () => {
+            Session.setupLocal2P(coopMode);
+            launchMatch();
+          };
+          card.querySelector('#l2p-back').onclick = () => showMainMenu();
+        };
+        render();
+      }
+
+      function showOnlineMenu(errText = '') {
+        OnlineNet.leave();
+        clearUI();
+
+        const isSandboxed = window.location.protocol === 'about:' || window.self !== window.top;
+        const card = document.createElement('div');
+        card.className = 'card-panel p-6 sm:p-8 text-white text-center max-w-xl w-full mx-4 space-y-4 max-h-[94vh] overflow-y-auto';
+        card.innerHTML = `
+          <h2 class="text-3xl sm:text-5xl font-black">JUGAR ONLINE P2P</h2>
+          <p class="text-slate-300 text-base sm:text-lg font-bold">4 jugadores · 2 vs 2 (cada uno desde su casa)</p>
+          ${isSandboxed ? `
+            <div class="bg-amber-500/20 border border-amber-400/40 rounded-2xl p-3 text-xs text-amber-200">
+              ⚠️ Estás en la vista previa del chat. Descarga <strong>Multi-Snake-PC.html</strong> desde el editor de la derecha y ábrelo en tu navegador para jugar por Internet.
+            </div>
+          ` : ''}
+          ${errText ? `<div class="bg-rose-500/95 text-white px-4 py-2.5 rounded-2xl font-bold text-sm">${errText}</div>` : ''}
+          <button id="on-create" class="btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white w-full max-w-md py-4 text-xl sm:text-2xl">
+            CREAR SALA ONLINE
+          </button>
+          <div class="text-slate-200 font-bold pt-1">o únete con el código de 5 letras:</div>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            <input id="on-code" type="text" maxlength="5" value="${Session.lastRoomCode}" placeholder="CÓDIGO (EJ. K8M2P)" class="pill-input py-3 px-5 text-center text-xl uppercase tracking-widest w-56" />
+            <button id="on-join" class="btn-pill bg-blue-600 hover:bg-blue-500 border-blue-800 text-white py-3.5 px-8 text-xl">
+              UNIRSE
+            </button>
+          </div>
+          <div class="border-t border-white/15 pt-3 space-y-2">
+            <div class="text-xs text-amber-200 font-bold">¿El código de 5 letras no encuentra la sala por culpa de tu router/red?</div>
+            <button id="on-direct-p2p" class="btn-pill bg-amber-500 hover:bg-amber-400 border-amber-700 text-white w-full max-w-md py-3 px-4 text-sm sm:text-base">
+              🔗 CONEXIÓN P2P DIRECTA (100% SIN SERVIDOR)
+            </button>
+          </div>
+          <button id="on-back" class="btn-pill bg-slate-500 hover:bg-slate-400 border-slate-700 text-white w-full max-w-md py-3 text-lg">
+            VOLVER
+          </button>
+        `;
+        uiLayer.appendChild(card);
+
+        OnlineNet.onLobbyUpdate = () => showLobbyScreen();
+        OnlineNet.onMatchStart = () => launchMatch();
+        OnlineNet.onDisconnectNotice = (reason) => {
+          screenNotice = reason;
+          showMainMenu();
+        };
+
+        card.querySelector('#on-create').onclick = () => {
+          showConnectingScreen('Creando sala online P2P...');
+          OnlineNet.createRoom(
+            () => showLobbyScreen(),
+            (err) => showOnlineMenu(err)
+          );
+        };
+
+        const codeInput = card.querySelector('#on-code');
+        const doJoin = () => {
+          const code = codeInput.value.trim().toUpperCase();
+          if (!code) {
+            showOnlineMenu('Escribe el código de la sala.');
+            return;
+          }
+          showConnectingScreen(`Buscando sala P2P ${code}...`);
+          OnlineNet.joinRoom(
+            code,
+            () => showLobbyScreen(),
+            (err) => showOnlineMenu(err)
+          );
+        };
+        card.querySelector('#on-join').onclick = doJoin;
+        codeInput.onkeydown = (e) => { if (e.key === 'Enter') doJoin(); };
+        card.querySelector('#on-direct-p2p').onclick = () => showDirectP2PModal();
+        card.querySelector('#on-back').onclick = () => showMainMenu();
+      }
+
+      function showDirectP2PModal() {
+        clearUI();
+        const card = document.createElement('div');
+        card.className = 'card-panel p-6 sm:p-8 text-white max-w-2xl w-full mx-4 space-y-4 max-h-[94vh] overflow-y-auto';
+        card.innerHTML = `
+          <h2 class="text-2xl sm:text-3xl font-black text-center">🔗 Conexión P2P Directa (Sin Servidor)</h2>
+          <p class="text-slate-200 text-xs sm:text-sm text-center">
+            Conecta tu navegador directamente con el de tus amigos intercambiando un enlace de texto por WhatsApp o Discord. Funciona siempre aunque fallen los servidores públicos.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white/10 rounded-2xl p-4 space-y-3">
+              <div class="font-black text-emerald-300 text-lg">1. Si eres el ANFITRIÓN</div>
+              <p class="text-xs text-slate-200">Crea una sala directa y genera un enlace de invitación para cada amigo.</p>
+              <button id="p2p-host-start" class="btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white w-full py-3 text-sm">
+                CREAR SALA P2P DIRECTA
+              </button>
+            </div>
+
+            <div class="bg-white/10 rounded-2xl p-4 space-y-3">
+              <div class="font-black text-sky-300 text-lg">2. Si te UNES a un amigo</div>
+              <p class="text-xs text-slate-200">Pega aquí la invitación (<code>MS1:...</code>) que te ha pasado el anfitrión:</p>
+              <textarea id="p2p-guest-offer" rows="3" placeholder="Pega aquí el código MS1:..." class="w-full rounded-xl p-2.5 text-xs text-slate-900 font-mono bg-white pointer-events-auto"></textarea>
+              <button id="p2p-guest-gen" class="btn-pill bg-blue-600 hover:bg-blue-500 border-blue-800 text-white w-full py-2.5 text-sm">
+                GENERAR MI RESPUESTA (MS2)
+              </button>
+              <div id="p2p-guest-ans-box" class="hidden space-y-2 pt-1">
+                <div class="text-xs text-amber-300 font-bold">Envía esta respuesta al anfitrión y espera unos segundos:</div>
+                <textarea id="p2p-guest-ans" rows="2" readonly class="w-full rounded-xl p-2 text-xs text-slate-900 font-mono bg-amber-100 pointer-events-auto"></textarea>
+                <button id="p2p-copy-ans" class="btn-pill bg-amber-500 hover:bg-amber-400 border-amber-700 text-white w-full py-2 text-xs">
+                  📋 COPIAR RESPUESTA
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="p2p-err" class="text-center text-rose-400 font-bold text-sm"></div>
+          <button id="p2p-back" class="btn-pill bg-slate-500 hover:bg-slate-400 border-slate-700 text-white w-full py-3 text-base">
+            VOLVER
+          </button>
+        `;
+        uiLayer.appendChild(card);
+
+        OnlineNet.onLobbyUpdate = () => showLobbyScreen();
+        OnlineNet.onMatchStart = () => launchMatch();
+        OnlineNet.onDisconnectNotice = (reason) => {
+          screenNotice = reason;
+          showMainMenu();
+        };
+
+        const errBox = card.querySelector('#p2p-err');
+        card.querySelector('#p2p-host-start').onclick = async () => {
+          const btn = card.querySelector('#p2p-host-start');
+          btn.disabled = true;
+          btn.textContent = 'GENERANDO INVITACIÓN P2P...';
+          OnlineNet._initDirectHostRoom();
+          const firstToken = await OnlineNet.createDirectInviteToken();
+          showLobbyScreen(firstToken);
+        };
+
+        card.querySelector('#p2p-guest-gen').onclick = async () => {
+          errBox.textContent = '';
+          const offerText = card.querySelector('#p2p-guest-offer').value.trim();
+          if (!offerText) {
+            errBox.textContent = 'Pega primero la invitación MS1:... del anfitrión.';
+            return;
+          }
+          try {
+            const ans = await OnlineNet.joinWithDirectInviteToken(offerText, () => showLobbyScreen());
+            const ansBox = card.querySelector('#p2p-guest-ans-box');
+            const ansArea = card.querySelector('#p2p-guest-ans');
+            ansArea.value = ans;
+            ansBox.classList.remove('hidden');
+          } catch (e) {
+            errBox.textContent = 'Código de invitación no válido. Asegúrate de copiarlo entero.';
+          }
+        };
+
+        card.querySelector('#p2p-copy-ans').onclick = () => {
+          const val = card.querySelector('#p2p-guest-ans').value;
+          navigator.clipboard?.writeText(val);
+          card.querySelector('#p2p-copy-ans').textContent = '✓ ¡RESPUESTA COPIADA!';
+        };
+
+        card.querySelector('#p2p-back').onclick = () => showOnlineMenu();
+      }
+
+      function showConnectingScreen(msg) {
+        clearUI();
+        const card = document.createElement('div');
+        card.className = 'card-panel p-8 text-white text-center max-w-md w-full mx-4 space-y-6';
+        card.innerHTML = `
+          <div class="text-2xl sm:text-3xl font-black">${msg}</div>
+          <button id="conn-cancel" class="btn-pill bg-slate-500 hover:bg-slate-400 border-slate-700 text-white w-full py-3.5 text-lg">
+            CANCELAR
+          </button>
+        `;
+        uiLayer.appendChild(card);
+        card.querySelector('#conn-cancel').onclick = () => showOnlineMenu();
+      }
+
+      function showLobbyScreen(initialP2PToken = '') {
+        clearUI();
+        const humans = Session.slots.filter(s => s && s.isHuman).length;
+        const transportLabel = OnlineNet.transport === 'peerjs'
+          ? '🌍 Conectado por Internet P2P (WebRTC)'
+          : OnlineNet.transport === 'direct-p2p'
+            ? '🔗 Conectado por P2P Directo (Sin servidor)'
+            : OnlineNet.transport === 'localhost'
+              ? '🏠 Conectado por Servidor Localhost / WiFi'
+              : '🖥️ Modo Pestañas Locales';
+
+        const card = document.createElement('div');
+        card.className = 'card-panel p-6 sm:p-8 text-white max-w-4xl w-full mx-4 space-y-4 max-h-[94vh] overflow-y-auto';
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-white/15 pb-3">
+            <h2 class="text-2xl sm:text-4xl font-black">SALA ONLINE (${humans}/4)</h2>
+            <div class="flex items-center gap-2 bg-amber-400/20 border-2 border-amber-300 rounded-full px-4 py-1.5">
+              <span class="text-amber-200 font-bold text-sm">CÓDIGO:</span>
+              <span class="text-amber-300 font-black text-2xl tracking-widest">${Session.roomCode}</span>
+              <button id="btn-copy-code" class="bg-amber-400 text-slate-950 font-black text-xs px-3 py-1 rounded-full hover:bg-amber-300 cursor-pointer">
+                COPIAR
+              </button>
+            </div>
+          </div>
+          <div class="text-center text-xs sm:text-sm font-bold text-emerald-300 -mt-2">${transportLabel}</div>
+
+          ${Session.isHost ? `
+            <div class="bg-white/10 rounded-2xl p-3 space-y-2 border border-white/15">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-amber-200">🔗 Invitar amigo por P2P directo (100% sin servidor):</span>
+                <button id="btn-gen-p2p-invite" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-1.5 rounded-full cursor-pointer">
+                  + GENERAR OTRA INVITACIÓN P2P
+                </button>
+              </div>
+              <div id="p2p-host-panel" class="${initialP2PToken ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <div class="space-y-1">
+                  <div class="text-[11px] text-slate-200">1. Copia y envíale esto a tu amigo:</div>
+                  <div class="flex gap-1">
+                    <input id="p2p-offer-out" readonly value="${initialP2PToken}" class="w-full rounded-lg px-2 py-1 text-xs text-slate-900 font-mono bg-white pointer-events-auto" />
+                    <button id="p2p-copy-offer" class="bg-emerald-500 text-white font-bold text-xs px-2.5 rounded-lg shrink-0 cursor-pointer">Copiar</button>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <div class="text-[11px] text-slate-200">2. Pega aquí su respuesta (<code>MS2:...</code>):</div>
+                  <div class="flex gap-1">
+                    <input id="p2p-ans-in" placeholder="Pega MS2:..." class="w-full rounded-lg px-2 py-1 text-xs text-slate-900 font-mono bg-white pointer-events-auto" />
+                    <button id="p2p-accept-ans" class="bg-blue-600 text-white font-bold text-xs px-2.5 rounded-lg shrink-0 cursor-pointer">Conectar</button>
+                  </div>
+                </div>
+              </div>
+              <div id="p2p-host-msg" class="text-xs text-emerald-300 font-bold">${initialP2PToken ? '✓ Invitación lista. Cópiala y envíasela a tu amigo por WhatsApp/Discord.' : ''}</div>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <div class="text-slate-300 font-bold text-sm">Haz clic en un hueco libre para cambiar de equipo:</div>
+              <div id="lobby-slots" class="space-y-2.5"></div>
+            </div>
+
+            <div class="flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <div class="text-slate-200 font-bold text-center">Elige tu color (sin repetir)</div>
+                <div id="lobby-colors"></div>
+              </div>
+
+              <div class="space-y-2.5 pt-2">
+                ${Session.isHost ? `
+                  <button id="lobby-start" class="btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white w-full py-4 text-xl">
+                    ¡EMPEZAR PARTIDA!
+                  </button>
+                  <p class="text-slate-400 text-xs text-center">Los huecos vacíos los ocuparán bots IA automáticamente</p>
+                ` : `
+                  <div class="bg-white/10 rounded-2xl p-3 text-center text-amber-200 font-bold">
+                    Esperando a que el anfitrión empiece la partida...
+                  </div>
+                `}
+                <button id="lobby-leave" class="btn-pill bg-rose-500 hover:bg-rose-400 border-rose-700 text-white w-full py-3 text-base">
+                  SALIR DE LA SALA
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        uiLayer.appendChild(card);
+
+        const copyBtn = card.querySelector('#btn-copy-code');
+        if (copyBtn) {
+          copyBtn.onclick = () => {
+            navigator.clipboard?.writeText(Session.roomCode);
+            copyBtn.textContent = '¡COPIADO!';
+            setTimeout(() => { copyBtn.textContent = 'COPIAR'; }, 1500);
+          };
+        }
+
+        if (Session.isHost) {
+          const genBtn = card.querySelector('#btn-gen-p2p-invite');
+          const hostPanel = card.querySelector('#p2p-host-panel');
+          const offerOut = card.querySelector('#p2p-offer-out');
+          const hostMsg = card.querySelector('#p2p-host-msg');
+
+          genBtn.onclick = async () => {
+            hostMsg.textContent = 'Generando invitación P2P...';
+            const token = await OnlineNet.createDirectInviteToken();
+            offerOut.value = token;
+            hostPanel.classList.remove('hidden');
+            hostPanel.classList.add('grid');
+            hostMsg.textContent = '✓ Invitación lista. Envíala a tu amigo y pega su respuesta MS2:...';
+          };
+
+          card.querySelector('#p2p-copy-offer').onclick = () => {
+            navigator.clipboard?.writeText(offerOut.value);
+            hostMsg.textContent = '✓ Invitación copiada al portapapeles.';
+          };
+
+          card.querySelector('#p2p-accept-ans').onclick = async () => {
+            const ansVal = card.querySelector('#p2p-ans-in').value.trim();
+            if (!ansVal) return;
+            try {
+              await OnlineNet.acceptDirectAnswerToken(ansVal);
+              hostMsg.textContent = '⏳ Estableciendo túnel P2P con el jugador...';
+            } catch (e) {
+              hostMsg.textContent = '⚠️ Respuesta no válida. Pídele que la copie entera.';
+            }
+          };
+        }
+
+        const slotsWrap = card.querySelector('#lobby-slots');
+        for (let i = 0; i < 4; i++) {
+          const s = Session.slots[i];
+          const teamNum = (i >> 1) + 1;
+          const row = document.createElement('div');
+          row.className = `flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 transition ${
+            s
+              ? 'bg-white/10 border-white/15'
+              : 'bg-white/5 border-dashed border-white/25 hover:bg-white/15 cursor-pointer'
+          }`;
+
+          const badge = `<span class="text-xs font-black px-2.5 py-1 rounded-full ${teamNum === 1 ? 'bg-sky-500 text-slate-950' : 'bg-rose-400 text-slate-950'}">EQ.${teamNum}</span>`;
+
+          if (s) {
+            const hex = PALETTE[s.color]?.hex || '#888';
+            const avUrl = getAvatarCanvas(s.avatar, 80).toDataURL();
+            const isMe = i === Session.mySlot;
+            row.innerHTML = `
+              ${badge}
+              <img src="${avUrl}" class="w-10 h-10 rounded-full border-2 border-white" />
+              <span class="w-5 h-5 rounded-full border border-white/60 shrink-0" style="background:${hex}"></span>
+              <span class="font-extrabold text-base sm:text-lg truncate">${s.name} ${isMe ? '<span class="text-amber-300">(tú)</span>' : ''}</span>
+            `;
+          } else {
+            row.innerHTML = `
+              ${badge}
+              <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/40 font-black">+</div>
+              <span class="text-slate-400 font-bold text-sm sm:text-base">Hueco libre (clic para moverte aquí)</span>
+            `;
+            row.onclick = () => OnlineNet.requestSlot(i);
+          }
+          slotsWrap.appendChild(row);
+        }
+
+        const takenColors = Session.slots
+          .map((s, idx) => (s && idx !== Session.mySlot ? s.color : -1))
+          .filter(c => c >= 0);
+
+        card.querySelector('#lobby-colors').appendChild(
+          renderColorGrid(Session.myColor, takenColors, (idx) => OnlineNet.pickColor(idx))
+        );
+
+        const startBtn = card.querySelector('#lobby-start');
+        if (startBtn) startBtn.onclick = () => OnlineNet.startOnlineMatch();
+        card.querySelector('#lobby-leave').onclick = () => showOnlineMenu();
+      }
+
+      function launchMatch() {
+        clearUI();
+        touchDpad.classList.add('active');
+
+        const exitBtn = document.createElement('button');
+        exitBtn.className = 'btn-pill bg-slate-700/85 hover:bg-slate-600 border-slate-900 text-white absolute top-2 left-2 px-3 py-1 text-xs z-20';
+        exitBtn.textContent = '✕ MENÚ';
+        exitBtn.onclick = () => showMainMenu();
+        uiLayer.appendChild(exitBtn);
+
+        GameEngine.start(() => {
+          touchDpad.classList.remove('active');
+          const bar = document.createElement('div');
+          bar.className = 'absolute bottom-8 flex flex-wrap justify-center gap-4 px-4 z-20';
+          if (!Session.online) {
+            const again = document.createElement('button');
+            again.className = 'btn-pill bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white py-3.5 px-8 text-xl';
+            again.textContent = 'JUGAR OTRA VEZ';
+            again.onclick = () => {
+              if (Session.local2P) Session.setupLocal2P((Session.slots[1]?.p2) === true);
+              else Session.setupOffline();
+              launchMatch();
+            };
+            bar.appendChild(again);
+          }
+          const menuBtn = document.createElement('button');
+          menuBtn.className = 'btn-pill bg-blue-600 hover:bg-blue-500 border-blue-800 text-white py-3.5 px-8 text-xl';
+          menuBtn.textContent = 'MENÚ PRINCIPAL';
+          menuBtn.onclick = () => showMainMenu();
+          bar.appendChild(menuBtn);
+          uiLayer.appendChild(bar);
+        });
+      }
+
+      // =========================================================================
+      // 9. CONTROLES DE TECLADO, TÁCTIL Y BUCLE PRINCIPAL (60 FPS)
+      // =========================================================================
+      function handleDirectionInput(dir, isP2 = false) {
+        if (!GameEngine.active || GameEngine.state !== State.PLAYING) return;
+        if (Session.local2P) {
+          const targetSlot = Session.slots.findIndex(s => s && s.control === 'LOCAL' && Boolean(s.p2) === isP2);
+          if (targetSlot !== -1) GameEngine.setDir(targetSlot, dir);
+        } else if (Session.online) {
+          OnlineNet.sendInput(dir);
+        } else {
+          GameEngine.setDir(Session.mySlot, dir);
+        }
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && GameEngine.active) {
+          showMainMenu();
+          return;
+        }
+        if (!GameEngine.active) return;
+
+        if (Session.local2P) {
+          const p1Map = { ArrowUp: DIR.UP, ArrowDown: DIR.DOWN, ArrowLeft: DIR.LEFT, ArrowRight: DIR.RIGHT };
+          const p2Map = { KeyW: DIR.UP, KeyS: DIR.DOWN, KeyA: DIR.LEFT, KeyD: DIR.RIGHT };
+          if (p1Map[e.code]) {
+            e.preventDefault();
+            handleDirectionInput(p1Map[e.code], false);
+          } else if (p2Map[e.code]) {
+            e.preventDefault();
+            handleDirectionInput(p2Map[e.code], true);
+          }
+        } else {
+          const map = {
+            ArrowUp: DIR.UP, KeyW: DIR.UP,
+            ArrowDown: DIR.DOWN, KeyS: DIR.DOWN,
+            ArrowLeft: DIR.LEFT, KeyA: DIR.LEFT,
+            ArrowRight: DIR.RIGHT, KeyD: DIR.RIGHT
+          };
+          if (map[e.code]) {
+            e.preventDefault();
+            handleDirectionInput(map[e.code], false);
+          }
+        }
+      });
+
+      const canvas = document.getElementById('main-canvas');
+      let touchOrigin = null;
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          touchOrigin = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (!touchOrigin || e.touches.length === 0) return;
+        const dx = e.touches[0].clientX - touchOrigin.x;
+        const dy = e.touches[0].clientY - touchOrigin.y;
+        if (Math.hypot(dx, dy) >= 26) {
+          if (Math.abs(dx) > Math.abs(dy)) {
+            handleDirectionInput(dx > 0 ? DIR.RIGHT : DIR.LEFT, false);
+          } else {
+            handleDirectionInput(dy > 0 ? DIR.DOWN : DIR.UP, false);
+          }
+          touchOrigin = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', () => { touchOrigin = null; }, { passive: true });
+
+      touchDpad.querySelectorAll('button[data-dir]').forEach(btn => {
+        const trigger = (e) => {
+          e.preventDefault();
+          const d = DIR[btn.dataset.dir];
+          if (d) handleDirectionInput(d, false);
+        };
+        btn.addEventListener('touchstart', trigger, { passive: false });
+        btn.addEventListener('mousedown', trigger);
+      });
+
+      const ctx = canvas.getContext('2d');
+      let lastTime = performance.now();
+
+      function mainLoop(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+
+        if (GameEngine.active) {
+          GameEngine.update(dt);
+          GameEngine.draw(ctx);
+        } else {
+          MenuBackground.update(dt);
+          MenuBackground.draw(ctx);
+        }
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      Session.load();
+      MenuBackground.init();
+      showLoginScreen();
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+
+</body></html>
