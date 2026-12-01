@@ -1,0 +1,12 @@
+====================================================
+  MULTI-SNAKE (2 vs 2) - CARPETA DEL JUEGO
+====================================================
+
+1. COMO JUGAR ONLINE (CADA JUGADOR EN SU CASA POR INTERNET):
+   - Pasa la carpeta "Multi-Snake" (o el archivo index.html) a tus amigos.
+   - Cada jugador hace doble clic en "Jugar_Multi-Snake.bat" (o abre "index.html").
+   - Uno pulsa "Jugar Online -> Crear Sala Online" y comparte el codigo de 5 letras.
+   - Los demas introducen ese codigo en "Unirse" y entran al instante desde su casa.
+
+2. COMO JUGAR EN RED LOCAL / LOCALHOST (OPCIONAL CON NODE.JS):
+   - Ejecuta "Servidor_Localhost_WiFi.bat" para levantar el servidor en http://localhost:8080.
